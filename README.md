@@ -39,15 +39,19 @@ The same release also has `cover.jpg` (first frame, for the thumbnail) and `outp
 | Beat field | Values | Default |
 |---|---|---|
 | `text` | narration; wrap a word in `*stars*` to show it in yellow | required |
-| `camera` | `wide`, `closeup`, `action`, `board`, `aerial` (each one slowly pushes in) | `wide` |
+| `camera` | `wide`, `closeup`, `action`, `board`, `aerial`, `versus` (narrator + rival side by side), `rival_closeup` (each one slowly pushes in) | `wide` |
 | `action` | `idle`, `walk`, `talk`, `shock`, `sad`, `celebrate` | `idle` |
 | `emotion` | `neutral`, `happy`, `sad`, `shock`, `love` | `neutral` |
 | `crowd` | `true` fills the street with townspeople (`crowd_action`: `walk`, `idle`, `celebrate`) | `false` |
 | `board` | text on a chalkboard sign: `"3 + 4 × 2"` or `{"lines": [...], "highlight": "..."}` | none |
+| `rival` | `true` or `{"action", "emotion", "look": {"top": "#7b4fa8", "hair": "#2b1a12", "long_hair": true}}`: a second character next to the narrator | none |
+| `vote` | `{"question": "Who's right?", "left": "Me: 11", "right": "Maya: 14"}`: question at the top and a name tag under each character (use with `versus`) | none |
 | `huss` | `false` skips the breath after this beat | `true` |
 | `pause` | extra seconds of silence after the beat | `0` |
 
-Voice: `en-US-ChristopherNeural` at `+18%` (override with top-level `voice` and `rate`).
+Voice: `en-US-ChristopherNeural` at `+18%` (override with top-level `voice` and `rate`). The **voice-samples** workflow renders the same line in several voices and compares the huss options.
+
+Top-level `huss` picks the breath sound: `"voice"` (default, the narrator says "Huss. Huss. Huss."), `"breath"` (`huss.mp3`), `"breath2"` (`huss_v2.mp3`), or a path to your own audio file in the repo.
 
 ## How it works
 
