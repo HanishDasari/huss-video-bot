@@ -139,6 +139,63 @@ def align(words, marks, voice_dur):
     return sorted(out)
 
 
+# ----------------------------------------------------------------- pause tightening
+def tighten(src, marks, out_wav, max_pause=0.10, lead=0.02, tail=0.04):
+    """Cut dead air from a narration clip: trim silence at both ends and shorten every pause
+    inside it to at most max_pause seconds. Word-boundary times are shifted to match."""
+    import numpy as np
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", src, "-ac", "1", "-ar", str(SR), "-f", "s16le", "-"],
+                         capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, "<i2").astype(np.float32) / 32768
+    if len(x) == 0:
+        raise RuntimeError("empty narration audio")
+    hop = int(0.01 * SR)
+    n = len(x) // hop
+    rms = np.sqrt((x[: n * hop].reshape(n, hop) ** 2).mean(axis=1) + 1e-12)
+    db = 20 * np.log10(rms)
+    quiet = db < (db.max() - 38)
+    cuts = []  # (start_sample, end_sample) to remove
+    i = 0
+    while i < n:
+        if not quiet[i]:
+            i += 1
+            continue
+        j = i
+        while j < n and quiet[j]:
+            j += 1
+        a, b = i * hop, (j * hop if j < n else len(x))
+        if i == 0:
+            cuts.append((0, max(0, b - int(lead * SR))))
+        elif j >= n:
+            cuts.append((min(len(x), a + int(tail * SR)), len(x)))
+        elif (b - a) > max_pause * SR:
+            keep = int(max_pause * SR / 2)
+            cuts.append((a + keep, b - keep))
+        i = j
+    cuts = [(a, b) for a, b in cuts if b > a]
+    pieces, last = [], 0
+    for a, b in cuts:
+        pieces.append(x[last:a])
+        last = b
+    pieces.append(x[last:])
+    y = np.concatenate(pieces) if pieces else x
+
+    def remap(t):
+        smp, removed = t * SR, 0
+        for a, b in cuts:
+            if smp >= b:
+                removed += b - a
+            elif smp > a:
+                removed += smp - a
+        return max(0.0, (smp - removed) / SR)
+
+    new_marks = [(remap(s0), remap(s1), w) for s0, s1, w in marks]
+    pcm = (np.clip(y, -1, 1) * 32767).astype("<i2").tobytes()
+    run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(SR), "-ac", "1", "-i", "-", "-ac", "2", out_wav],
+        input=pcm)
+    return len(y) / SR, new_marks
+
+
 # ----------------------------------------------------------------- captions (ASS)
 def ass_time(t):
     t = max(0.0, t)
@@ -239,11 +296,16 @@ def prepare(story_path, work, fake=False):
         text = b.get("text", "").strip()
         vpath = os.path.join(work, f"voice_{i:02d}.mp3")
         marks = tts(spoken_text(text), voice, rate, vpath, fake, pitch)
-        vdur = probe_duration(vpath)
+        if not fake and story.get("tighten", True):
+            tight = os.path.join(work, f"voice_{i:02d}.wav")
+            vdur, marks = tighten(vpath, marks, tight, float(story.get("max_pause", 0.10)))
+            vpath = tight
+        else:
+            vdur = probe_duration(vpath)
         use_huss = b.get("huss", False)   # only on "locked in" beats (someone working hard)
-        gap = float(b.get("gap", 0.12))
+        gap = float(b.get("gap", 0.08 if use_huss else 0.0))
         pause = float(b.get("pause", 0.0))
-        raw = vdur + gap + (probe_duration(huss) if use_huss else 0.25) + pause
+        raw = vdur + gap + (probe_duration(huss) if use_huss else 0.06) + pause
         nframes = int(math.ceil(raw * FPS))
         dur = nframes / FPS
         wav = os.path.join(work, f"seg_{i:02d}.wav")

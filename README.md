@@ -49,6 +49,8 @@ The same release also has `cover.jpg` (first frame, for the thumbnail) and `outp
 | `huss` | `true` plays the huss after this beat: use it only on "locked in" moments (someone working, practicing, solving under pressure), usually with `"action": "work"` | `false` |
 | `pause` | extra seconds of silence after the beat | `0` |
 
+Pacing: the narration is tightened automatically (silence trimmed at both ends of each line, every pause inside a line cut to 0.1 s, no gap between beats unless the beat has a huss). Top-level `"max_pause": 0.15` loosens it, `"tighten": false` turns it off.
+
 Voice: `en-US-GuyNeural` at `+70%`, pitch `+25Hz` (sped up and pitched up like the trend narrators) (override with top-level `voice`, `rate` and `pitch`). The **voice-samples** workflow renders the same line in several voices and compares the huss options.
 
 Top-level `huss` picks the sound after each beat: `"clip"` (default, `huss.mp3`, the trend clip, one set of three), `"clip2"` (`huss_double.mp3`, two sets), `"voice"` (the narrator says it), `"synth1"`/`"synth2"` (synthesized breaths), or a path to your own audio file. Top-level `pitch` shifts the voice, e.g. `"+12Hz"`.
