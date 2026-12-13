@@ -1,0 +1,348 @@
+"""Story JSON -> narrated 1080x1920 output.mp4.
+
+Steps (run all at once with `all`, or split so GitHub Actions can render beats in parallel):
+  prepare   edge-tts narration per beat (en-US-ChristopherNeural, +18%), splice huss.mp3 after
+            each beat, time word-by-word captions, write build/plan.json
+  render    call Blender (render_scene.py) for one beat, upscale to 1080x1920, burn captions
+  assemble  join the beats, add the full soundtrack, loudness-normalize -> output.mp4,
+            plus cover.jpg (first frame) and output.json (timings + text)
+
+Usage:
+  python build_pipeline.py all      --story story.json --out output.mp4
+  python build_pipeline.py prepare  --story story.json --work build
+  python build_pipeline.py render   --work build --beat 3
+  python build_pipeline.py assemble --work build --out output.mp4
+Add --fake-tts to prepare/all to test without network (silent voice, estimated timings).
+"""
+import argparse
+import asyncio
+import json
+import math
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+FPS = 24
+SR = 48000
+VOICE = "en-US-ChristopherNeural"
+RATE = "+18%"
+CAP_Y = 0.72          # caption centre, as a fraction of frame height
+W, H = 1080, 1920
+
+
+def run(cmd, **kw):
+    print("+", " ".join(str(c) for c in cmd)[:300], flush=True)
+    subprocess.run(cmd, check=True, **kw)
+
+
+def probe_duration(path):
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+                         capture_output=True, text=True, check=True).stdout.strip()
+    return float(out)
+
+
+# ----------------------------------------------------------------- text helpers
+def parse_words(text):
+    """Split display text into words; *a phrase* marks highlighted (yellow) words."""
+    words, inside = [], False
+    for tok in text.split():
+        starts, ends = tok.startswith("*") or "*" in tok[:2], tok.rstrip(".,!?;:…\"'").endswith("*")
+        hl = inside or starts
+        if starts and not ends:
+            inside = True
+        if ends:
+            inside = False
+        words.append({"text": tok.replace("*", ""), "hl": hl, "span_end": ends or not hl})
+    return words
+
+
+def spoken_text(text):
+    return text.replace("*", "")
+
+
+def chunk_words(words, max_words=2):
+    """Group into on-screen chunks of 1-2 words, breaking after punctuation or long words.
+    A highlighted phrase of up to 3 words stays together on one screen."""
+    chunks, cur = [], []
+    for i, w in enumerate(words):
+        if w["hl"] and not cur and not w["span_end"]:
+            span = [w]
+            for nxt in words[i + 1:]:
+                span.append(nxt)
+                if nxt["span_end"]:
+                    break
+            if len(span) <= 3:
+                w["_keep"] = len(span)
+        cur.append(w)
+        keep = cur[0].get("_keep", 0)
+        if keep and len(cur) < keep:
+            continue
+        end_punct = re.search(r"[.,!?;:…]$", w["text"])
+        nxt_hl_span = i + 1 < len(words) and words[i + 1]["hl"] and not words[i + 1]["span_end"]
+        if keep or len(cur) >= max_words or end_punct or len(w["text"]) >= 10 or nxt_hl_span:
+            chunks.append(cur)
+            cur = []
+    if cur:
+        chunks.append(cur)
+    return chunks
+
+
+# ----------------------------------------------------------------- TTS
+async def _edge_tts(text, voice, rate, path):
+    import edge_tts
+    com = edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary")
+    marks = []
+    with open(path, "wb") as f:
+        async for ch in com.stream():
+            if ch["type"] == "audio":
+                f.write(ch["data"])
+            elif ch["type"] == "WordBoundary":
+                marks.append((ch["offset"] / 1e7, (ch["offset"] + ch["duration"]) / 1e7, ch["text"]))
+    return marks
+
+
+def tts(text, voice, rate, path, fake=False):
+    if fake:
+        n = max(1, len(text.split()))
+        dur = 0.34 * n + 0.2
+        run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"anullsrc=r={SR}:cl=mono", "-t", f"{dur:.3f}", path])
+        return [(0.1 + 0.34 * i, 0.1 + 0.34 * i + 0.3, w) for i, w in enumerate(text.split())]
+    last = None
+    for attempt in range(4):
+        try:
+            marks = asyncio.run(_edge_tts(text, voice, rate, path))
+            if os.path.getsize(path) > 1000:
+                return marks
+        except Exception as e:  # network hiccups happen; retry
+            last = e
+            print("edge-tts retry", attempt + 1, e, flush=True)
+    raise RuntimeError(f"edge-tts failed: {last}")
+
+
+def align(words, marks, voice_dur):
+    """Give every display word a start time using the TTS word boundaries."""
+    if not marks:
+        step = voice_dur / max(1, len(words))
+        return [i * step for i in range(len(words))]
+    if len(marks) == len(words):
+        return [m[0] for m in marks]
+    out = []
+    for i in range(len(words)):
+        j = min(len(marks) - 1, round(i * len(marks) / len(words)))
+        out.append(marks[j][0])
+    return sorted(out)
+
+
+# ----------------------------------------------------------------- captions (ASS)
+def ass_time(t):
+    t = max(0.0, t)
+    h, rem = divmod(t, 3600)
+    m, s = divmod(rem, 60)
+    return f"{int(h)}:{int(m):02d}:{s:05.2f}"
+
+
+def ass_escape(s):
+    return s.replace("\\", "\\\\").replace("{", "(").replace("}", ")")
+
+
+ASS_HEADER = f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: {W}
+PlayResY: {H}
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,Poppins,132,&H00FFFFFF,&H00FFFFFF,&H00000000,&H78000000,-1,0,0,0,100,100,0,0,1,11,5,5,50,50,0,1
+Style: Head,Poppins,104,&H00FFFFFF,&H00FFFFFF,&H00000000,&H78000000,-1,0,0,0,100,100,0,0,1,8,4,5,60,60,0,1
+Style: Sub,Poppins,68,&H00FFFFFF,&H00FFFFFF,&H00000000,&H78000000,-1,0,0,0,100,100,0,0,1,6,3,5,60,60,0,1
+Style: Btn,Poppins,66,&H00181818,&H00181818,&H0034D2FF,&H00000000,-1,0,0,0,100,100,0,0,3,22,0,5,60,60,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+YELLOW = "&H0034D2FF&"
+WHITE = "&H00FFFFFF&"
+POP = r"\fscx72\fscy72\t(0,90,\fscx106\fscy106)\t(90,160,\fscx100\fscy100)"
+
+
+def write_beat_ass(path, chunks, times, beat_end):
+    cy = int(H * CAP_Y)
+    lines = [ASS_HEADER]
+    flat_i = 0
+    starts = []
+    for ch in chunks:
+        starts.append(times[flat_i])
+        flat_i += len(ch)
+    for k, ch in enumerate(chunks):
+        st = starts[k]
+        en = starts[k + 1] if k + 1 < len(chunks) else beat_end
+        txt = " ".join(("{\\c%s}%s{\\c%s}" % (YELLOW, ass_escape(w["text"]), WHITE)) if w["hl"]
+                       else ass_escape(w["text"]) for w in ch)
+        lines.append(f"Dialogue: 0,{ass_time(st)},{ass_time(en)},Cap,,0,0,0,,{{\\pos(540,{cy}){POP}}}{txt}\n")
+    open(path, "w").write("".join(lines))
+
+
+def write_card_ass(path, card, dur):
+    lines = [ASS_HEADER]
+    fade = r"\fad(200,0)"
+    rows = [("Head", card.get("head", ""), 0.60, 0.0), ("Sub", card.get("sub", ""), 0.665, 0.15),
+            ("Btn", card.get("button", ""), 0.75, 0.3)]
+    for style, text, y, delay in rows:
+        if text:
+            lines.append(f"Dialogue: 0,{ass_time(delay)},{ass_time(dur)},{style},,0,0,0,,"
+                         f"{{\\pos(540,{int(H * y)}){fade}{POP}}}{ass_escape(text)}\n")
+    open(path, "w").write("".join(lines))
+
+
+# ----------------------------------------------------------------- steps
+def prepare(story_path, work, fake=False):
+    story = json.load(open(story_path))
+    beats = story.get("beats") or []
+    if not beats:
+        sys.exit("story has no beats")
+    voice, rate = story.get("voice", VOICE), story.get("rate", RATE)
+    town_seed = int(story.get("town_seed", 7))
+    os.makedirs(work, exist_ok=True)
+    huss = os.path.join(HERE, "huss.mp3")
+    segments, t_cursor = [], 0.0
+    for i, b in enumerate(beats):
+        text = b.get("text", "").strip()
+        vpath = os.path.join(work, f"voice_{i:02d}.mp3")
+        marks = tts(spoken_text(text), voice, rate, vpath, fake)
+        vdur = probe_duration(vpath)
+        use_huss = b.get("huss", True)
+        gap = float(b.get("gap", 0.12))
+        pause = float(b.get("pause", 0.0))
+        raw = vdur + gap + (probe_duration(huss) if use_huss else 0.25) + pause
+        nframes = int(math.ceil(raw * FPS))
+        dur = nframes / FPS
+        wav = os.path.join(work, f"seg_{i:02d}.wav")
+        inputs = ["-i", vpath] + (["-i", huss] if use_huss else [])
+        if use_huss:
+            fc = (f"[0:a]aresample={SR},aformat=channel_layouts=stereo,apad=pad_dur={gap}[v];"
+                  f"[1:a]aresample={SR},aformat=channel_layouts=stereo,volume=0.85[h];"
+                  f"[v][h]concat=n=2:v=0:a=1,apad[a]")
+        else:
+            fc = f"[0:a]aresample={SR},aformat=channel_layouts=stereo,apad[a]"
+        run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", fc, "-map", "[a]",
+             "-t", f"{dur:.6f}", "-ar", str(SR), "-ac", "2", wav])
+        words = parse_words(text)
+        times = align(words, marks, vdur)
+        chunks = chunk_words(words, int(b.get("words_per_caption", 2)))
+        ass = os.path.join(work, f"seg_{i:02d}.ass")
+        write_beat_ass(ass, chunks, times, dur)
+        scene_beat = {k: v for k, v in b.items() if k not in ("text",)}
+        scene_beat.setdefault("town_seed", town_seed)
+        scene_beat.setdefault("seed", i + 1)
+        segments.append({"index": i, "kind": "beat", "text": text, "duration": dur, "frames": nframes,
+                         "start": t_cursor, "scene": scene_beat})
+        t_cursor += dur
+    card = story.get("end_card")
+    if card:
+        i = len(segments)
+        dur = round(float(card.get("duration", 3.0)) * FPS) / FPS
+        wav = os.path.join(work, f"seg_{i:02d}.wav")
+        run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"anullsrc=r={SR}:cl=stereo", "-t", f"{dur:.6f}", wav])
+        write_card_ass(os.path.join(work, f"seg_{i:02d}.ass"), card, dur)
+        scene = {"camera": card.get("camera", "wide"), "action": card.get("action", "celebrate"),
+                 "crowd": card.get("crowd", True), "crowd_action": card.get("crowd_action", "celebrate"),
+                 "town_seed": town_seed, "seed": 99}
+        segments.append({"index": i, "kind": "card", "text": " / ".join(
+            card.get(k, "") for k in ("head", "sub", "button") if card.get(k)), "duration": dur,
+            "frames": int(round(dur * FPS)), "start": t_cursor, "scene": scene})
+        t_cursor += dur
+    plan = {"title": story.get("title", ""), "fps": FPS, "duration": t_cursor, "segments": segments,
+            "voice": voice, "rate": rate}
+    json.dump(plan, open(os.path.join(work, "plan.json"), "w"), indent=2)
+    print(f"PREPARED {len(segments)} segments, {t_cursor:.1f} s", flush=True)
+    return plan
+
+
+def blender_cmd():
+    exe = os.environ.get("BLENDER_BIN") or shutil.which("blender")
+    script = os.path.join(HERE, "render_scene.py")
+    if exe and os.environ.get("USE_BPY") != "1":
+        return [exe, "-b", "--factory-startup", "-P", script, "--"]
+    return [sys.executable, script]  # Blender as a Python module (pip install bpy)
+
+
+def render(work, idx):
+    plan = json.load(open(os.path.join(work, "plan.json")))
+    seg = plan["segments"][idx]
+    frames_dir = os.path.join(work, f"frames_{idx:02d}")
+    shutil.rmtree(frames_dir, ignore_errors=True)
+    beat_file = os.path.join(work, f"scene_{idx:02d}.json")
+    json.dump(seg["scene"], open(beat_file, "w"))
+    run(blender_cmd() + ["--beat", beat_file, "--duration", f"{seg['duration']:.6f}", "--fps", str(FPS),
+                         "--out", frames_dir])
+    ass = os.path.join(work, f"seg_{idx:02d}.ass")
+    out = os.path.join(work, f"seg_{idx:02d}.mp4")
+    fonts = os.path.join(HERE, "fonts")
+    vf = (f"scale={W}:{H}:flags=lanczos,setsar=1,"
+          f"ass={ass}:fontsdir={fonts},format=yuv420p")
+    run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", os.path.join(frames_dir, "frame_%04d.jpg"),
+         "-vf", vf, "-frames:v", str(seg["frames"]), "-c:v", "libx264", "-preset", "medium", "-crf", "19",
+         "-r", str(FPS), "-pix_fmt", "yuv420p", "-an", out])
+    shutil.rmtree(frames_dir, ignore_errors=True)
+    print("RENDERED", out, flush=True)
+
+
+def assemble(work, out_path):
+    plan = json.load(open(os.path.join(work, "plan.json")))
+    n = len(plan["segments"])
+    missing = [i for i in range(n) if not os.path.exists(os.path.join(work, f"seg_{i:02d}.mp4"))]
+    if missing:
+        sys.exit(f"missing rendered segments: {missing}")
+    with open(os.path.join(work, "video_list.txt"), "w") as f:
+        for i in range(n):
+            f.write(f"file 'seg_{i:02d}.mp4'\n")
+    with open(os.path.join(work, "audio_list.txt"), "w") as f:
+        for i in range(n):
+            f.write(f"file 'seg_{i:02d}.wav'\n")
+    run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", os.path.join(work, "video_list.txt"),
+         "-c", "copy", os.path.join(work, "video_only.mp4")])
+    run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", os.path.join(work, "audio_list.txt"),
+         "-c", "pcm_s16le", os.path.join(work, "soundtrack.wav")])
+    run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(work, "video_only.mp4"),
+         "-i", os.path.join(work, "soundtrack.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+         "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-ar", str(SR),
+         "-movflags", "+faststart", "-shortest", out_path])
+    out_dir = os.path.dirname(os.path.abspath(out_path))
+    run(["ffmpeg", "-v", "error", "-y", "-ss", "0.05", "-i", out_path, "-frames:v", "1", "-q:v", "2",
+         os.path.join(out_dir, "cover.jpg")])
+    meta = {"title": plan["title"], "duration": probe_duration(out_path), "width": W, "height": H, "fps": FPS,
+            "segments": [{"start": round(s["start"], 3), "duration": round(s["duration"], 3), "text": s["text"]}
+                         for s in plan["segments"]]}
+    json.dump(meta, open(os.path.join(out_dir, "output.json"), "w"), indent=2)
+    print(f"DONE {out_path} {meta['duration']:.1f} s", flush=True)
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("step", choices=["all", "prepare", "render", "assemble"])
+    p.add_argument("--story")
+    p.add_argument("--work", default="build")
+    p.add_argument("--out", default="output.mp4")
+    p.add_argument("--beat", type=int)
+    p.add_argument("--fake-tts", action="store_true")
+    a = p.parse_args()
+    if a.step in ("all", "prepare"):
+        if not a.story:
+            sys.exit("--story is required")
+        plan = prepare(a.story, a.work, a.fake_tts)
+    if a.step == "render":
+        render(a.work, a.beat)
+    if a.step == "all":
+        for i in range(len(plan["segments"])):
+            render(a.work, i)
+    if a.step in ("all", "assemble"):
+        assemble(a.work, a.out)
+
+
+if __name__ == "__main__":
+    main()

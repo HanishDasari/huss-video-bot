@@ -1,0 +1,6 @@
+build/
+output.mp4
+cover.jpg
+output.json
+story.json
+__pycache__/

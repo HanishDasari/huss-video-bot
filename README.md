@@ -1,2 +1,65 @@
 # huss-video-bot
-Automated blocky-town story videos: Blender + edge-tts + ffmpeg on GitHub Actions
+
+Free, automated "In this town…" story videos: a blocky toy-style town, a narrator in a red beanie and dark hoodie, deadpan narration, a rhythmic *huss, huss, huss* breath after every line, and big word-by-word captions. Everything renders on GitHub Actions (free for public repos) and the finished `output.mp4` is published as a GitHub Release.
+
+## Run it
+
+Actions → **render** → *Run workflow*, or with the API:
+
+```bash
+gh workflow run render.yml -R HanishDasari/huss-video-bot \
+  -f episode_id=ep-01 \
+  -f story_json="$(cat story.json)"
+```
+
+When it finishes, the video is at:
+
+```
+https://github.com/HanishDasari/huss-video-bot/releases/download/<episode_id>/output.mp4
+```
+
+The same release also has `cover.jpg` (first frame, for the thumbnail) and `output.json` (timings and text of every beat). Re-running an `episode_id` replaces its release.
+
+## Story format
+
+```json
+{
+  "title": "Left to right",
+  "town_seed": 7,
+  "beats": [
+    {"text": "In this town, everyone does math *left to right*.", "camera": "wide", "action": "walk", "crowd": true},
+    {"text": "Except me.", "camera": "closeup", "action": "idle", "emotion": "neutral"},
+    {"text": "3 plus 4 times 2?", "camera": "board", "board": {"lines": ["3 + 4 × 2"], "highlight": "4 × 2"}},
+    {"text": "Eleven was right.", "camera": "action", "action": "celebrate", "emotion": "happy", "huss": false}
+  ],
+  "end_card": {"head": "Free classes, grades 6–8", "sub": "Weekends · link in bio", "button": "Free · link in bio →", "duration": 3}
+}
+```
+
+| Beat field | Values | Default |
+|---|---|---|
+| `text` | narration; wrap a word in `*stars*` to show it in yellow | required |
+| `camera` | `wide`, `closeup`, `action`, `board`, `aerial` (each one slowly pushes in) | `wide` |
+| `action` | `idle`, `walk`, `talk`, `shock`, `sad`, `celebrate` | `idle` |
+| `emotion` | `neutral`, `happy`, `sad`, `shock`, `love` | `neutral` |
+| `crowd` | `true` fills the street with townspeople (`crowd_action`: `walk`, `idle`, `celebrate`) | `false` |
+| `board` | text on a chalkboard sign: `"3 + 4 × 2"` or `{"lines": [...], "highlight": "..."}` | none |
+| `huss` | `false` skips the breath after this beat | `true` |
+| `pause` | extra seconds of silence after the beat | `0` |
+
+Voice: `en-US-ChristopherNeural` at `+18%` (override with top-level `voice` and `rate`).
+
+## How it works
+
+1. **prepare**: `edge-tts` narrates each beat, `huss.mp3` is spliced after it, word timings become captions (bold white, black outline, centred at 72% of the height).
+2. **render**: one GitHub Actions job per beat runs `render_scene.py` in Blender (official `bpy` 5.3.1 build) in parallel. Free runners have no GPU, so EEVEE took about 50 s per frame in testing; the default is Cycles on the CPU with 16 samples plus denoising, at 50% of 1080x1920, upscaled with lanczos. On a machine with a GPU set `RENDER_ENGINE=eevee` and `RENDER_SCALE=100`.
+3. **publish**: segments are joined, loudness-normalized to -14 LUFS, and uploaded to the release.
+
+Run locally without the network: `python build_pipeline.py all --story story.json --fake-tts` (silent voice).
+
+## Notes
+
+- `edge-tts` uses Microsoft Edge's online read-aloud voices. It is free but unofficial, so it can change or break without notice.
+- `huss.mp3` is synthesized from filtered noise by this project (no recorded audio).
+- Characters and town are original blocky designs, not Roblox assets.
+- Font: Poppins Bold, SIL Open Font License (`fonts/OFL.txt`).
