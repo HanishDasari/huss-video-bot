@@ -164,6 +164,8 @@ Style: Cap,Poppins,132,&H00FFFFFF,&H00FFFFFF,&H00000000,&H78000000,-1,0,0,0,100,
 Style: Head,Poppins,104,&H00FFFFFF,&H00FFFFFF,&H00000000,&H78000000,-1,0,0,0,100,100,0,0,1,8,4,5,60,60,0,1
 Style: Sub,Poppins,68,&H00FFFFFF,&H00FFFFFF,&H00000000,&H78000000,-1,0,0,0,100,100,0,0,1,6,3,5,60,60,0,1
 Style: Btn,Poppins,66,&H00181818,&H00181818,&H0034D2FF,&H00000000,-1,0,0,0,100,100,0,0,3,22,0,5,60,60,0,1
+Style: VoteQ,Poppins,140,&H0034D2FF,&H0034D2FF,&H00000000,&H78000000,-1,0,0,0,100,100,0,0,1,12,5,5,40,40,0,1
+Style: VoteTag,Poppins,84,&H00181818,&H00181818,&H0034D2FF,&H00000000,-1,0,0,0,100,100,0,0,3,26,0,5,40,40,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -173,20 +175,20 @@ WHITE = "&H00FFFFFF&"
 POP = r"\fscx72\fscy72\t(0,90,\fscx106\fscy106)\t(90,160,\fscx100\fscy100)"
 
 
-VOTE_LABEL_X = (270, 810)   # under the narrator (left) and the rival (right) in the "versus" shot
+VOTE_LABEL_X = (275, 805)   # under the narrator (left) and the rival (right) in the "versus" shot
 VOTE_LABEL_Y = 0.80
-VOTE_Q_Y = 0.13
+VOTE_Q_Y = 0.14
 
 
 def vote_events(vote, beat_end, delay=0.0):
     """'Who's right?' overlay: question at the top, a yellow name tag under each character."""
     ev = []
     q = vote.get("question", "Who's right?")
-    ev.append(f"Dialogue: 1,{ass_time(delay)},{ass_time(beat_end)},Head,,0,0,0,,"
+    ev.append(f"Dialogue: 1,{ass_time(delay)},{ass_time(beat_end)},VoteQ,,0,0,0,,"
               f"{{\\pos(540,{int(H * VOTE_Q_Y)}){POP}}}{ass_escape(q)}\n")
     for k, side in enumerate(("left", "right")):
         if vote.get(side):
-            ev.append(f"Dialogue: 1,{ass_time(delay + 0.25 + 0.2 * k)},{ass_time(beat_end)},Btn,,0,0,0,,"
+            ev.append(f"Dialogue: 1,{ass_time(delay + 0.25 + 0.2 * k)},{ass_time(beat_end)},VoteTag,,0,0,0,,"
                       f"{{\\pos({VOTE_LABEL_X[k]},{int(H * VOTE_LABEL_Y)}){POP}}}{ass_escape(vote[side])}\n")
     return ev
 
