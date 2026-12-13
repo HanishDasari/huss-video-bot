@@ -49,7 +49,7 @@ The same release also has `cover.jpg` (first frame, for the thumbnail) and `outp
 | `huss` | `false` skips the breath after this beat | `true` |
 | `pause` | extra seconds of silence after the beat | `0` |
 
-Voice: `en-US-ChristopherNeural` at `+18%` (override with top-level `voice` and `rate`). The **voice-samples** workflow renders the same line in several voices and compares the huss options.
+Voice: `en-US-GuyNeural` at `+18%`, pitch `+12Hz`, the closest stock match to the trend narrator (override with top-level `voice`, `rate` and `pitch`). The **voice-samples** workflow renders the same line in several voices and compares the huss options.
 
 Top-level `huss` picks the sound after each beat: `"clip"` (default, `huss.mp3`, the trend clip, one set of three), `"clip2"` (`huss_double.mp3`, two sets), `"voice"` (the narrator says it), `"synth1"`/`"synth2"` (synthesized breaths), or a path to your own audio file. Top-level `pitch` shifts the voice, e.g. `"+12Hz"`.
 

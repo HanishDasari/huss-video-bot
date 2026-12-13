@@ -1,7 +1,7 @@
 """Story JSON -> narrated 1080x1920 output.mp4.
 
 Steps (run all at once with `all`, or split so GitHub Actions can render beats in parallel):
-  prepare   edge-tts narration per beat (en-US-ChristopherNeural, +18%), splice huss.mp3 after
+  prepare   edge-tts narration per beat (en-US-GuyNeural, +18%, pitch +12Hz), splice huss.mp3 after
             each beat, time word-by-word captions, write build/plan.json
   render    call Blender (render_scene.py) for one beat, upscale to 1080x1920, burn captions
   assemble  join the beats, add the full soundtrack, loudness-normalize -> output.mp4,
@@ -27,9 +27,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 FPS = 24
 SR = 48000
-VOICE = "en-US-ChristopherNeural"
+VOICE = "en-US-GuyNeural"   # closest stock match to the trend narrator (pitch +12Hz)
 RATE = "+18%"
-PITCH = "+0Hz"
+PITCH = "+12Hz"
 CAP_Y = 0.72          # caption centre, as a fraction of frame height
 W, H = 1080, 1920
 
