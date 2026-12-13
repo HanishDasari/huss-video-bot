@@ -110,16 +110,18 @@ def tts(text, voice, rate, path, fake=False):
         dur = 0.34 * n + 0.2
         run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"anullsrc=r={SR}:cl=mono", "-t", f"{dur:.3f}", path])
         return [(0.1 + 0.34 * i, 0.1 + 0.34 * i + 0.3, w) for i, w in enumerate(text.split())]
+    import time
     last = None
-    for attempt in range(4):
+    for attempt in range(7):
         try:
             marks = asyncio.run(_edge_tts(text, voice, rate, path))
             if os.path.getsize(path) > 1000:
                 return marks
-        except Exception as e:  # network hiccups happen; retry
+        except Exception as e:  # the free service drops connections now and then; wait and retry
             last = e
             print("edge-tts retry", attempt + 1, e, flush=True)
-    raise RuntimeError(f"edge-tts failed: {last}")
+        time.sleep(5 * (attempt + 1))
+    raise RuntimeError(f"edge-tts failed after retries: {last}")
 
 
 def align(words, marks, voice_dur):
@@ -170,9 +172,29 @@ WHITE = "&H00FFFFFF&"
 POP = r"\fscx72\fscy72\t(0,90,\fscx106\fscy106)\t(90,160,\fscx100\fscy100)"
 
 
-def write_beat_ass(path, chunks, times, beat_end):
+VOTE_LABEL_X = (270, 810)   # under the narrator (left) and the rival (right) in the "versus" shot
+VOTE_LABEL_Y = 0.80
+VOTE_Q_Y = 0.13
+
+
+def vote_events(vote, beat_end, delay=0.0):
+    """'Who's right?' overlay: question at the top, a yellow name tag under each character."""
+    ev = []
+    q = vote.get("question", "Who's right?")
+    ev.append(f"Dialogue: 1,{ass_time(delay)},{ass_time(beat_end)},Head,,0,0,0,,"
+              f"{{\\pos(540,{int(H * VOTE_Q_Y)}){POP}}}{ass_escape(q)}\n")
+    for k, side in enumerate(("left", "right")):
+        if vote.get(side):
+            ev.append(f"Dialogue: 1,{ass_time(delay + 0.25 + 0.2 * k)},{ass_time(beat_end)},Btn,,0,0,0,,"
+                      f"{{\\pos({VOTE_LABEL_X[k]},{int(H * VOTE_LABEL_Y)}){POP}}}{ass_escape(vote[side])}\n")
+    return ev
+
+
+def write_beat_ass(path, chunks, times, beat_end, vote=None):
     cy = int(H * CAP_Y)
     lines = [ASS_HEADER]
+    if vote:
+        lines += vote_events(vote, beat_end)
     flat_i = 0
     starts = []
     for ch in chunks:
@@ -235,7 +257,7 @@ def prepare(story_path, work, fake=False):
         times = align(words, marks, vdur)
         chunks = chunk_words(words, int(b.get("words_per_caption", 2)))
         ass = os.path.join(work, f"seg_{i:02d}.ass")
-        write_beat_ass(ass, chunks, times, dur)
+        write_beat_ass(ass, chunks, times, dur, b.get("vote"))
         scene_beat = {k: v for k, v in b.items() if k not in ("text",)}
         scene_beat.setdefault("town_seed", town_seed)
         scene_beat.setdefault("seed", i + 1)

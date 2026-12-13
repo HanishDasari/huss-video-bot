@@ -13,15 +13,29 @@ VOICES = [("en-US-ChristopherNeural", "Christopher"), ("en-US-AndrewNeural", "An
 os.makedirs("samples", exist_ok=True)
 
 
-async def say(text, voice, rate, path):
+async def _say(text, voice, rate, path):
     await edge_tts.Communicate(text, voice, rate=rate).save(path)
+
+
+def say(text, voice, rate, path):
+    import time
+    for attempt in range(6):
+        try:
+            asyncio.run(_say(text, voice, rate, path))
+            if os.path.getsize(path) > 1000:
+                return True
+        except Exception as e:
+            print("retry", voice, attempt + 1, e, flush=True)
+        time.sleep(4 * (attempt + 1))
+    return False
 
 
 parts = []
 for i, (v, name) in enumerate(VOICES, 1):
     intro, line = f"samples/_intro_{i}.mp3", f"samples/_line_{i}.mp3"
-    asyncio.run(say(f"Voice {i}. {name}.", v, "+0%", intro))
-    asyncio.run(say(TEXT, v, RATE, line))
+    if not (say(f"Voice {i}. {name}.", v, "+0%", intro) and say(TEXT, v, RATE, line)):
+        print("skipping", name, flush=True)
+        continue
     out = f"samples/{i}-{name}.mp3"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", line, "-i", "huss.mp3", "-filter_complex",
                     "[0:a]aresample=48000,aformat=channel_layouts=stereo,apad=pad_dur=0.12[a];"

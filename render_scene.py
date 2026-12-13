@@ -4,7 +4,9 @@ Run with Blender:   blender -b --factory-startup -P render_scene.py -- --beat be
 Or with the bpy module (pip install bpy):   python render_scene.py --beat beat.json --duration 3.2 --out frames/
 
 Beat JSON fields (all optional except text, which is ignored here):
-  camera:  wide | closeup | action | board | aerial      (default wide)
+  camera:  wide | closeup | action | board | aerial | versus | rival_closeup   (default wide)
+  rival:   true or {"action": ..., "emotion": ..., "look": {"top": "#hex", "hair": "#hex", "hat": "#hex", "long_hair": true}}
+           puts a second character next to the narrator (needed for versus / rival_closeup)
   action:  idle | walk | talk | shock | sad | celebrate   (default idle)
   emotion: neutral | happy | sad | shock | love           (default neutral)
   crowd:   true to fill the street with townspeople
@@ -242,7 +244,7 @@ class Rig:
 
 
 def make_character(name, pos, skin="#f0c39b", hat="#d6312f", top="#2b2f3a", pants="#3d4f6e",
-                   shoes="#1e1f24", hair=None, scale=1.0, face_dir=0.0):
+                   shoes="#1e1f24", hair=None, scale=1.0, face_dir=0.0, long_hair=False):
     r = Rig()
     r.root = empty(name, pos)
     r.root.scale = (scale,) * 3
@@ -307,6 +309,11 @@ def make_character(name, pos, skin="#f0c39b", hat="#d6312f", top="#2b2f3a", pant
         HR = mat("hair" + hair, srgb(hair), 0.8)
         box(name + "hair", (0.76, 0.7, 0.18), (0, 0.02, 0.73), HR, parent=r.head, bevel=0.04)
         box(name + "hairb", (0.76, 0.2, 0.45), (0, 0.26, 0.5), HR, parent=r.head, bevel=0.04)
+        if long_hair:
+            box(name + "hairl", (0.8, 0.24, 0.85), (0, 0.24, 0.12), HR, parent=r.head, bevel=0.04)
+            for sx in (-0.43, 0.43):
+                box(name + "hairs", (0.14, 0.6, 0.8), (sx, 0.03, 0.26), HR, parent=r.head, bevel=0.03)
+            box(name + "fringe", (0.78, 0.08, 0.13), (0, -0.33, 0.63), HR, parent=r.head, bevel=0.02)
     return r
 
 
@@ -404,12 +411,25 @@ def animate(r, action, emotion, start, speed=1.15, phase=0.0, direction=-1):
     return path
 
 
-# hero
+# hero (+ optional rival standing next to them)
 action = BEAT.get("action", "idle")
 emotion = BEAT.get("emotion", "happy" if action == "celebrate" else "neutral")
-hero = make_character("hero", (0.6, 2.0, 0.16))
-hero_start = (0.6, 2.0 if action == "walk" else 0.0, 0.16)
+rival_cfg = BEAT.get("rival")
+if rival_cfg is True:
+    rival_cfg = {}
+hx0 = -0.9 if rival_cfg is not None else 0.6
+hero = make_character("hero", (hx0, 2.0, 0.16))
+hero_start = (hx0, 2.0 if action == "walk" else 0.0, 0.16)
 hero_path = animate(hero, action, emotion, hero_start)
+rival_path = None
+if rival_cfg is not None:
+    look = rival_cfg.get("look", {})
+    rival = make_character("rival", (0.95, 0.0, 0.16), skin=look.get("skin", "#d9a273"), hat=look.get("hat"),
+                           top=look.get("top", "#2f9c8f"), pants=look.get("pants", "#2a2a30"),
+                           hair=look.get("hair", "#2b1a12"), long_hair=bool(look.get("long_hair", False)))
+    ra = rival_cfg.get("action", "idle")
+    rival_path = animate(rival, ra, rival_cfg.get("emotion", "happy" if ra == "celebrate" else "neutral"),
+                         (0.95, 2.0 if ra == "walk" else 0.0, 0.16), phase=1.7)
 
 # crowd
 rc = random.Random(SEED * 31 + 5)
@@ -500,9 +520,19 @@ for f in range(1, NFRAMES + 1):
         cl = tuple(a + (b - a) * u for a, b in zip(s0, s1))
         tl = (bxw - 0.25, byw, bzw)
         lens, shake = 32, 0.0
+    elif mode == "versus" and rival_path is not None:
+        rx, ry, rz = rival_path[f - 1]
+        mx, my = (hx + rx) / 2, (hy + ry) / 2
+        s0, s1 = (0.0, -7.2, 2.35), (0.0, -5.4, 2.2)
+        off = tuple(a + (b - a) * u for a, b in zip(s0, s1))
+        cl, tl, lens, shake = (mx + off[0], my + off[1], off[2]), (mx, my, 1.55), 30, 0.0
     else:
         so, eo, tz, lens, shake = presets.get(mode, presets["wide"])
         off = tuple(a + (b - a) * u for a, b in zip(so, eo))
+        if mode == "rival_closeup" and rival_path is not None:
+            hx, hy, hz = rival_path[f - 1]
+            so, eo, tz, lens, shake = presets["closeup"]
+            off = tuple(a + (b - a) * u for a, b in zip((-0.6, -4.3, 2.75), (-0.3, -3.0, 2.6)))
         cl = (hx + off[0], hy + off[1], off[2])
         tl = (hx, hy, tz)
     if shake:
