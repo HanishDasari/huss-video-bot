@@ -7,8 +7,8 @@ Beat JSON fields (all optional except text, which is ignored here):
   camera:  wide | closeup | action | board | aerial | versus | rival_closeup   (default wide)
   rival:   true or {"action": ..., "emotion": ..., "look": {"top": "#hex", "hair": "#hex", "hat": "#hex", "long_hair": true}}
            puts a second character next to the narrator (needed for versus / rival_closeup)
-  action:  idle | walk | talk | shock | sad | celebrate   (default idle)
-  emotion: neutral | happy | sad | shock | love           (default neutral)
+  action:  idle | walk | talk | shock | sad | celebrate | work (locked in)   (default idle)
+  emotion: neutral | happy | sad | shock | love | focused (default neutral; focused for work)
   crowd:   true to fill the street with townspeople
   crowd_action: walk | idle | celebrate                   (default walk)
   board:   "3 + 4 × 2"  or  {"lines": ["3 + 4 × 2", "= 11"], "highlight": "4 × 2"}
@@ -371,6 +371,13 @@ def animate(r, action, emotion, start, speed=1.15, phase=0.0, direction=-1):
             headX = 0.3
             a0[0] = a1[0] = 0.05 * math.sin(1.3 * t)
             z = sz - 0.03
+        elif action in ("work", "lockedin"):
+            # locked in: head down, fast alternating arm strokes like writing / practicing, small rhythmic bob
+            pump = math.sin(2 * math.pi * 3.4 * t + phase)
+            a0[0], a1[0] = -1.15 + 0.28 * pump, -1.15 - 0.28 * pump
+            a0[1], a1[1] = 0.18, -0.18
+            headX = 0.22 + 0.03 * math.sin(2 * math.pi * 1.7 * t)
+            z = sz + 0.02 * abs(math.sin(2 * math.pi * 1.7 * t))
         elif action == "talk":
             headX = 0.06 * math.sin(2 * math.pi * 1.6 * t + phase)
             headZ = 0.08 * math.sin(2 * math.pi * 0.4 * t)
@@ -404,7 +411,11 @@ def animate(r, action, emotion, start, speed=1.15, phase=0.0, direction=-1):
         for e, h in zip(r.eyes, r.hearts):
             h.scale = (1.6, 1.6, 1.6)
             e.data.materials[0] = mat("heart", srgb("#e8344a"), 0.4)
-    brow = {"sad": (0.0, -0.25), "shock": (0.06, 0.0), "happy": (0.02, 0.1)}.get(emo, (0, 0))
+    if emotion == "focused":
+        emo_brow = (-0.03, 0.32)
+    else:
+        emo_brow = {"sad": (0.0, -0.25), "shock": (0.06, 0.0), "happy": (0.02, 0.1)}.get(emo, (0, 0))
+    brow = emo_brow
     for i, b in enumerate(r.brows):
         b.location.z += brow[0]
         b.rotation_euler.y = brow[1] * (1 if i == 0 else -1)
@@ -413,7 +424,7 @@ def animate(r, action, emotion, start, speed=1.15, phase=0.0, direction=-1):
 
 # hero (+ optional rival standing next to them)
 action = BEAT.get("action", "idle")
-emotion = BEAT.get("emotion", "happy" if action == "celebrate" else "neutral")
+emotion = BEAT.get("emotion", "happy" if action == "celebrate" else "focused" if action in ("work", "lockedin") else "neutral")
 rival_cfg = BEAT.get("rival")
 if rival_cfg is True:
     rival_cfg = {}

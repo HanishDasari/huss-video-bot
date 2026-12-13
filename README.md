@@ -1,6 +1,6 @@
 # huss-video-bot
 
-Free, automated "In this town…" story videos: a blocky toy-style town, a narrator in a red beanie and dark hoodie, deadpan narration, a rhythmic *huss, huss, huss* breath after every line, and big word-by-word captions. Everything renders on GitHub Actions (free for public repos) and the finished `output.mp4` is published as a GitHub Release.
+Free, automated "In this town…" story videos: a blocky toy-style town, a narrator in a red beanie and dark hoodie, deadpan narration, a *huss, huss, huss* on the locked-in moments, and big word-by-word captions. Everything renders on GitHub Actions (free for public repos) and the finished `output.mp4` is published as a GitHub Release.
 
 ## Run it
 
@@ -40,13 +40,13 @@ The same release also has `cover.jpg` (first frame, for the thumbnail) and `outp
 |---|---|---|
 | `text` | narration; wrap a word in `*stars*` to show it in yellow | required |
 | `camera` | `wide`, `closeup`, `action`, `board`, `aerial`, `versus` (narrator + rival side by side), `rival_closeup` (each one slowly pushes in) | `wide` |
-| `action` | `idle`, `walk`, `talk`, `shock`, `sad`, `celebrate` | `idle` |
-| `emotion` | `neutral`, `happy`, `sad`, `shock`, `love` | `neutral` |
+| `action` | `idle`, `walk`, `talk`, `shock`, `sad`, `celebrate`, `work` (locked in: focused face, fast arm strokes) | `idle` |
+| `emotion` | `neutral`, `happy`, `sad`, `shock`, `love`, `focused` | `neutral` (`focused` for `work`) |
 | `crowd` | `true` fills the street with townspeople (`crowd_action`: `walk`, `idle`, `celebrate`) | `false` |
 | `board` | text on a chalkboard sign: `"3 + 4 × 2"` or `{"lines": [...], "highlight": "..."}` | none |
 | `rival` | `true` or `{"action", "emotion", "look": {"top": "#7b4fa8", "hair": "#2b1a12", "long_hair": true}}`: a second character next to the narrator | none |
 | `vote` | `{"question": "Who's right?", "left": "Me: 11", "right": "Maya: 14"}`: question at the top and a name tag under each character (use with `versus`) | none |
-| `huss` | `false` skips the breath after this beat | `true` |
+| `huss` | `true` plays the huss after this beat: use it only on "locked in" moments (someone working, practicing, solving under pressure), usually with `"action": "work"` | `false` |
 | `pause` | extra seconds of silence after the beat | `0` |
 
 Voice: `en-US-GuyNeural` at `+70%`, pitch `+25Hz` (sped up and pitched up like the trend narrators) (override with top-level `voice`, `rate` and `pitch`). The **voice-samples** workflow renders the same line in several voices and compares the huss options.
