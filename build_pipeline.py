@@ -29,6 +29,7 @@ FPS = 24
 SR = 48000
 VOICE = "en-US-ChristopherNeural"
 RATE = "+18%"
+PITCH = "+0Hz"
 CAP_Y = 0.72          # caption centre, as a fraction of frame height
 W, H = 1080, 1920
 
@@ -91,9 +92,9 @@ def chunk_words(words, max_words=2):
 
 
 # ----------------------------------------------------------------- TTS
-async def _edge_tts(text, voice, rate, path):
+async def _edge_tts(text, voice, rate, path, pitch="+0Hz"):
     import edge_tts
-    com = edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary")
+    com = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch, boundary="WordBoundary")
     marks = []
     with open(path, "wb") as f:
         async for ch in com.stream():
@@ -104,7 +105,7 @@ async def _edge_tts(text, voice, rate, path):
     return marks
 
 
-def tts(text, voice, rate, path, fake=False):
+def tts(text, voice, rate, path, fake=False, pitch="+0Hz"):
     if fake:
         n = max(1, len(text.split()))
         dur = 0.34 * n + 0.2
@@ -114,7 +115,7 @@ def tts(text, voice, rate, path, fake=False):
     last = None
     for attempt in range(7):
         try:
-            marks = asyncio.run(_edge_tts(text, voice, rate, path))
+            marks = asyncio.run(_edge_tts(text, voice, rate, path, pitch))
             if os.path.getsize(path) > 1000:
                 return marks
         except Exception as e:  # the free service drops connections now and then; wait and retry
@@ -227,15 +228,15 @@ def prepare(story_path, work, fake=False):
     beats = story.get("beats") or []
     if not beats:
         sys.exit("story has no beats")
-    voice, rate = story.get("voice", VOICE), story.get("rate", RATE)
+    voice, rate, pitch = story.get("voice", VOICE), story.get("rate", RATE), story.get("pitch", PITCH)
     town_seed = int(story.get("town_seed", 7))
     os.makedirs(work, exist_ok=True)
-    huss = make_huss(story, voice, work, fake)
+    huss = make_huss(story, voice, work, fake, pitch)
     segments, t_cursor = [], 0.0
     for i, b in enumerate(beats):
         text = b.get("text", "").strip()
         vpath = os.path.join(work, f"voice_{i:02d}.mp3")
-        marks = tts(spoken_text(text), voice, rate, vpath, fake)
+        marks = tts(spoken_text(text), voice, rate, vpath, fake, pitch)
         vdur = probe_duration(vpath)
         use_huss = b.get("huss", True)
         gap = float(b.get("gap", 0.12))
@@ -279,20 +280,22 @@ def prepare(story_path, work, fake=False):
             "frames": int(round(dur * FPS)), "start": t_cursor, "scene": scene})
         t_cursor += dur
     plan = {"title": story.get("title", ""), "fps": FPS, "duration": t_cursor, "segments": segments,
-            "voice": voice, "rate": rate}
+            "voice": voice, "rate": rate, "pitch": pitch}
     json.dump(plan, open(os.path.join(work, "plan.json"), "w"), indent=2)
     print(f"PREPARED {len(segments)} segments, {t_cursor:.1f} s", flush=True)
     return plan
 
 
-def make_huss(story, voice, work, fake=False):
-    """The breath after each beat. story["huss"]:
-      "voice"   (default) the narrator says "Huss. Huss. Huss." in rhythm
-      "breath"  huss.mp3 (synthesized breath v1)
-      "breath2" huss_v2.mp3 (synthesized breath v2)
+def make_huss(story, voice, work, fake=False, pitch="+0Hz"):
+    """The sound after each beat. story["huss"]:
+      "clip"    (default) huss.mp3: the trend's "huss, huss, huss" (one set of three)
+      "clip2"   huss_double.mp3: two sets of three
+      "voice"   the narrator says "Huss. Huss. Huss."
+      "synth1" / "synth2"  synthesized breaths (huss_synth_v1.mp3 / huss_synth_v2.mp3)
       or a path to your own audio file in the repo."""
-    mode = story.get("huss", "voice")
-    files = {"breath": "huss.mp3", "breath2": "huss_v2.mp3"}
+    mode = story.get("huss", "clip")
+    files = {"clip": "huss.mp3", "clip2": "huss_double.mp3", "synth1": "huss_synth_v1.mp3",
+             "synth2": "huss_synth_v2.mp3", "breath": "huss_synth_v1.mp3", "breath2": "huss_synth_v2.mp3"}
     if mode in files:
         return os.path.join(HERE, files[mode])
     if mode != "voice":
@@ -302,8 +305,7 @@ def make_huss(story, voice, work, fake=False):
         return os.path.join(HERE, "huss.mp3")
     raw, out = os.path.join(work, "huss_voice_raw.mp3"), os.path.join(work, "huss_voice.wav")
     try:
-        tts(story.get("huss_text", "Huss. Huss. Huss."), voice, story.get("huss_rate", "+15%"), raw)
-        # trim the silence the voice service adds before and after
+        tts(story.get("huss_text", "Huss. Huss. Huss."), voice, story.get("huss_rate", "+15%"), raw, pitch=pitch)
         run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af",
              "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
              "silenceremove=start_periods=1:start_threshold=-45dB,areverse,volume=0.9",

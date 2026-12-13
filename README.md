@@ -51,7 +51,7 @@ The same release also has `cover.jpg` (first frame, for the thumbnail) and `outp
 
 Voice: `en-US-ChristopherNeural` at `+18%` (override with top-level `voice` and `rate`). The **voice-samples** workflow renders the same line in several voices and compares the huss options.
 
-Top-level `huss` picks the breath sound: `"voice"` (default, the narrator says "Huss. Huss. Huss."), `"breath"` (`huss.mp3`), `"breath2"` (`huss_v2.mp3`), or a path to your own audio file in the repo.
+Top-level `huss` picks the sound after each beat: `"clip"` (default, `huss.mp3`, the trend clip, one set of three), `"clip2"` (`huss_double.mp3`, two sets), `"voice"` (the narrator says it), `"synth1"`/`"synth2"` (synthesized breaths), or a path to your own audio file. Top-level `pitch` shifts the voice, e.g. `"+12Hz"`.
 
 ## How it works
 

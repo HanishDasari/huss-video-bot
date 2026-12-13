@@ -4,13 +4,25 @@ on:
   workflow_dispatch:
     inputs:
       text:
-        description: "Line to read"
+        description: "Line to read (blank = default)"
         required: false
-        default: "In this town, everyone does math left to right. Three plus four times two? Fourteen. Everyone says fourteen. Except me."
+        default: ""
       rate:
         description: "Speed, e.g. +18%"
         required: false
         default: "+18%"
+      voices:
+        description: "Label|voice|pitch;... (blank = 7 default voices)"
+        required: false
+        default: ""
+      huss:
+        description: "file (huss.mp3) or voice (spoken)"
+        required: false
+        default: "file"
+      tag:
+        description: "Release tag for the samples"
+        required: false
+        default: "voice-samples"
 
 permissions:
   contents: write
@@ -22,16 +34,20 @@ jobs:
     env:
       TEXT: ${{ inputs.text }}
       RATE: ${{ inputs.rate }}
+      VOICES: ${{ inputs.voices }}
+      HUSS: ${{ inputs.huss }}
+      TAG: ${{ inputs.tag }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q edge-tts==7.4.2
-      - run: python tools/voice_samples.py "$TEXT" "$RATE"
+      - run: python tools/voice_samples.py
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete voice-samples --yes --cleanup-tag 2>/dev/null || true
-          gh release create voice-samples samples/all_voices.mp3 samples/huss_options.mp3 samples/[0-9]-*.mp3 --title "Voice samples" --notes "Same line in each voice, at $RATE."
+          printf '%s' "$TAG" | grep -Eq '^[A-Za-z0-9._-]{1,64}$' || { echo "bad tag"; exit 1; }
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" samples/all_voices.mp3 samples/[0-9]-*.mp3 --title "Voice samples ($TAG)" --notes "Same line in each voice, at $RATE."
