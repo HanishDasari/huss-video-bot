@@ -75,6 +75,10 @@ def mat(name, rgb, rough=0.65, emit=0.0):
         if emit and "Emission Color" in bsdf.inputs:
             bsdf.inputs["Emission Color"].default_value = (*rgb, 1)
             bsdf.inputs["Emission Strength"].default_value = emit
+            try:  # glow only; don't make Cycles sample every lamp/text as a light (big speedup)
+                m.cycles.emission_sampling = "NONE"
+            except Exception:
+                pass
     _mats[key] = m
     return m
 
@@ -530,7 +534,7 @@ else:
     r.engine = "CYCLES"
     c = scene.cycles
     c.device = "CPU"
-    c.samples = int(os.environ.get("CYCLES_SAMPLES", "16"))
+    c.samples = int(os.environ.get("CYCLES_SAMPLES", "8"))
     c.use_adaptive_sampling = True
     c.adaptive_threshold = 0.05
     c.use_denoising = True

@@ -52,7 +52,7 @@ Voice: `en-US-ChristopherNeural` at `+18%` (override with top-level `voice` and 
 ## How it works
 
 1. **prepare**: `edge-tts` narrates each beat, `huss.mp3` is spliced after it, word timings become captions (bold white, black outline, centred at 72% of the height).
-2. **render**: one GitHub Actions job per beat runs `render_scene.py` in Blender (official `bpy` 5.3.1 build) in parallel. Free runners have no GPU, so EEVEE took about 50 s per frame in testing; the default is Cycles on the CPU with 16 samples plus denoising, at 50% of 1080x1920, upscaled with lanczos. On a machine with a GPU set `RENDER_ENGINE=eevee` and `RENDER_SCALE=100`.
+2. **render**: one GitHub Actions job per beat runs `render_scene.py` in Blender (official `bpy` 5.3.1 build) in parallel. Free runners have no GPU, so EEVEE took about 50 s per frame in testing; the default is Cycles on the CPU with 8 samples plus denoising, at 50% of 1080x1920, upscaled with lanczos. On a machine with a GPU set `RENDER_ENGINE=eevee` and `RENDER_SCALE=100`.
 3. **publish**: segments are joined, loudness-normalized to -14 LUFS, and uploaded to the release.
 
 Run locally without the network: `python build_pipeline.py all --story story.json --fake-tts` (silent voice).

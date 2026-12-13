@@ -23,7 +23,7 @@ env:
   STORY_JSON: ${{ inputs.story_json }}
   EPISODE_ID: ${{ inputs.episode_id }}
   RENDER_SCALE: "50"      # Blender renders 1080x1920 at 50% (540x960), upscaled with lanczos
-  CYCLES_SAMPLES: "16"    # free runners have no GPU, so EEVEE is far too slow; Cycles CPU + denoise
+  CYCLES_SAMPLES: "8"     # free runners have no GPU, so EEVEE is far too slow; Cycles CPU + denoise
 
 jobs:
   # 1) narration (edge-tts), huss splices, caption timing
