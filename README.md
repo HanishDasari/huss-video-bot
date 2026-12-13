@@ -49,7 +49,7 @@ The same release also has `cover.jpg` (first frame, for the thumbnail) and `outp
 | `huss` | `false` skips the breath after this beat | `true` |
 | `pause` | extra seconds of silence after the beat | `0` |
 
-Voice: `en-US-GuyNeural` at `+18%`, pitch `+12Hz`, the closest stock match to the trend narrator (override with top-level `voice`, `rate` and `pitch`). The **voice-samples** workflow renders the same line in several voices and compares the huss options.
+Voice: `en-US-GuyNeural` at `+70%`, pitch `+25Hz` (sped up and pitched up like the trend narrators) (override with top-level `voice`, `rate` and `pitch`). The **voice-samples** workflow renders the same line in several voices and compares the huss options.
 
 Top-level `huss` picks the sound after each beat: `"clip"` (default, `huss.mp3`, the trend clip, one set of three), `"clip2"` (`huss_double.mp3`, two sets), `"voice"` (the narrator says it), `"synth1"`/`"synth2"` (synthesized breaths), or a path to your own audio file. Top-level `pitch` shifts the voice, e.g. `"+12Hz"`.
 
@@ -67,3 +67,7 @@ Run locally without the network: `python build_pipeline.py all --story story.jso
 - `huss.mp3` is synthesized from filtered noise by this project (no recorded audio).
 - Characters and town are original blocky designs, not Roblox assets.
 - Font: Poppins Bold, SIL Open Font License (`fonts/OFL.txt`).
+
+## Music
+
+`music.mp3` is an original 16-bar loop (D major, 143 BPM, soft chords + half-time trap beat) made by `tools/make_music.py`. It loops under the whole video, ducks automatically under the narration and huss, and fades out at the end. Story options: `"music": "other.mp3"` to use your own file from the repo, `"music": false` to turn it off, `"music_volume": 0.3` to change the level.

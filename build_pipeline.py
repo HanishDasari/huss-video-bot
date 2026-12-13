@@ -1,7 +1,7 @@
 """Story JSON -> narrated 1080x1920 output.mp4.
 
 Steps (run all at once with `all`, or split so GitHub Actions can render beats in parallel):
-  prepare   edge-tts narration per beat (en-US-GuyNeural, +18%, pitch +12Hz), splice huss.mp3 after
+  prepare   edge-tts narration per beat (en-US-GuyNeural, +70%, pitch +25Hz), splice huss.mp3 after
             each beat, time word-by-word captions, write build/plan.json
   render    call Blender (render_scene.py) for one beat, upscale to 1080x1920, burn captions
   assemble  join the beats, add the full soundtrack, loudness-normalize -> output.mp4,
@@ -27,9 +27,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 FPS = 24
 SR = 48000
-VOICE = "en-US-GuyNeural"   # closest stock match to the trend narrator (pitch +12Hz)
-RATE = "+18%"
-PITCH = "+12Hz"
+VOICE = "en-US-GuyNeural"   # sped up + pitched up, like the trend narrators
+RATE = "+70%"
+PITCH = "+25Hz"
 CAP_Y = 0.72          # caption centre, as a fraction of frame height
 W, H = 1080, 1920
 
@@ -280,7 +280,8 @@ def prepare(story_path, work, fake=False):
             "frames": int(round(dur * FPS)), "start": t_cursor, "scene": scene})
         t_cursor += dur
     plan = {"title": story.get("title", ""), "fps": FPS, "duration": t_cursor, "segments": segments,
-            "voice": voice, "rate": rate, "pitch": pitch}
+            "voice": voice, "rate": rate, "pitch": pitch,
+            "music": story.get("music", "music.mp3"), "music_volume": story.get("music_volume", 0.30)}
     json.dump(plan, open(os.path.join(work, "plan.json"), "w"), indent=2)
     print(f"PREPARED {len(segments)} segments, {t_cursor:.1f} s", flush=True)
     return plan
@@ -361,10 +362,26 @@ def assemble(work, out_path):
          "-c", "copy", os.path.join(work, "video_only.mp4")])
     run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", os.path.join(work, "audio_list.txt"),
          "-c", "pcm_s16le", os.path.join(work, "soundtrack.wav")])
-    run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(work, "video_only.mp4"),
-         "-i", os.path.join(work, "soundtrack.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy",
-         "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-ar", str(SR),
-         "-movflags", "+faststart", "-shortest", out_path])
+    dur = probe_duration(os.path.join(work, "soundtrack.wav"))
+    music = plan.get("music", "music.mp3")
+    mpath = os.path.join(HERE, music) if music else None
+    if mpath and os.path.exists(mpath):
+        mv = float(plan.get("music_volume", 0.30))
+        # music loops under everything, ducks whenever the narrator/huss is playing, fades out at the end
+        fc = (f"[1:a]aformat=channel_layouts=stereo,asplit=2[vo][key];"
+              f"[2:a]aresample={SR},aformat=channel_layouts=stereo,volume={mv},atrim=0:{dur:.3f},"
+              f"afade=t=in:d=0.4,afade=t=out:st={max(0.0, dur - 1.8):.3f}:d=1.8[m];"
+              f"[m][key]sidechaincompress=threshold=0.03:ratio=5:attack=15:release=350:makeup=1[md];"
+              f"[vo][md]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[a]")
+        run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(work, "video_only.mp4"),
+             "-i", os.path.join(work, "soundtrack.wav"), "-stream_loop", "-1", "-i", mpath,
+             "-filter_complex", fc, "-map", "0:v", "-map", "[a]", "-c:v", "copy",
+             "-c:a", "aac", "-b:a", "192k", "-ar", str(SR), "-movflags", "+faststart", "-t", f"{dur:.3f}", out_path])
+    else:
+        run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(work, "video_only.mp4"),
+             "-i", os.path.join(work, "soundtrack.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+             "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-ar", str(SR),
+             "-movflags", "+faststart", "-shortest", out_path])
     out_dir = os.path.dirname(os.path.abspath(out_path))
     run(["ffmpeg", "-v", "error", "-y", "-ss", "0.05", "-i", out_path, "-frames:v", "1", "-q:v", "2",
          os.path.join(out_dir, "cover.jpg")])
