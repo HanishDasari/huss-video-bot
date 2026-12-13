@@ -1,0 +1,125 @@
+{
+ "title": "The math bee (test 4)",
+ "town_seed": 7,
+ "beats": [
+  {
+   "text": "In this town, everyone does math *left to right*.",
+   "camera": "wide",
+   "action": "walk",
+   "crowd": true
+  },
+  {
+   "text": "The bakery. The bus stop. Even the *scoreboard* at every game.",
+   "camera": "aerial",
+   "crowd": true
+  },
+  {
+   "text": "My grandpa was the only one who didn't. Before he moved away, he gave me a note.",
+   "camera": "closeup",
+   "action": "sad",
+   "emotion": "sad"
+  },
+  {
+   "text": "Four words. *Times before plus.* Always.",
+   "camera": "board",
+   "board": {
+    "lines": [
+     "Times before plus."
+    ]
+   }
+  },
+  {
+   "text": "So every night, I *practiced*. Times before plus. Over and over.",
+   "camera": "closeup",
+   "action": "work",
+   "huss": true
+  },
+  {
+   "text": "Then came the town math bee. Final round. Me against *Maya*.",
+   "camera": "versus",
+   "rival": {
+    "look": {
+     "long_hair": true,
+     "top": "#7b4fa8"
+    }
+   }
+  },
+  {
+   "text": "She has never lost. Not once.",
+   "camera": "rival_closeup",
+   "rival": {
+    "look": {
+     "long_hair": true,
+     "top": "#7b4fa8"
+    },
+    "action": "talk",
+    "emotion": "happy"
+   }
+  },
+  {
+   "text": "The last question. Three plus four times two.",
+   "camera": "board",
+   "board": {
+    "lines": [
+     "3 + 4 × 2 = ?"
+    ]
+   },
+   "crowd": true,
+   "crowd_action": "idle"
+  },
+  {
+   "text": "Maya didn't even blink. *Fourteen.* The whole gym cheered.",
+   "camera": "rival_closeup",
+   "rival": {
+    "look": {
+     "long_hair": true,
+     "top": "#7b4fa8"
+    },
+    "action": "celebrate",
+    "emotion": "happy"
+   },
+   "crowd": true,
+   "crowd_action": "celebrate"
+  },
+  {
+   "text": "My hands were shaking. Then I *locked in*.",
+   "camera": "action",
+   "action": "work",
+   "huss": true
+  },
+  {
+   "text": "So I said what I worked out. *Eleven.*",
+   "camera": "action",
+   "action": "talk"
+  },
+  {
+   "text": "Dead silence. Somebody laughed.",
+   "camera": "wide",
+   "action": "shock",
+   "crowd": true,
+   "crowd_action": "idle"
+  },
+  {
+   "text": "So who's right? Me, or Maya? Comment your answer.",
+   "camera": "versus",
+   "rival": {
+    "look": {
+     "long_hair": true,
+     "top": "#7b4fa8"
+    },
+    "emotion": "happy"
+   },
+   "vote": {
+    "question": "Who's right?",
+    "left": "Me: 11",
+    "right": "Maya: 14"
+   }
+  }
+ ],
+ "end_card": {
+  "head": "Free classes, grades 6–8",
+  "sub": "Weekends · link in bio",
+  "button": "Free · link in bio →",
+  "duration": 3
+ }
+}

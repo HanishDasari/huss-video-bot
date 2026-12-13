@@ -1,0 +1,18 @@
+[
+  {
+    "episode_id": "ep-2026-12-13",
+    "title": "The math bee",
+    "subject": "math",
+    "lesson": "order of operations: multiply before you add",
+    "town_rule": "everyone does math left to right",
+    "hook": "In this town, everyone does math left to right.",
+    "rival": "Maya",
+    "winner": "narrator",
+    "answer": "11",
+    "answer_comment": "Answer: 11 is right! Multiply before you add: 4 × 2 = 8, then 3 + 8 = 11. Going left to right (3 + 4 = 7, then × 2) gives 14, which is wrong. Free weekend classes for grades 6–8: link in bio",
+    "video_url": "https://fpcaeoqfxnjezwkqeqpu.supabase.co/storage/v1/object/public/jfl-social/posts/huss/ep-2026-12-13.mp4",
+    "scheduled_for": "2026-12-13T18:36:52Z",
+    "answer_posted": false,
+    "source_render": "test-04"
+  }
+]
