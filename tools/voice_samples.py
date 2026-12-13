@@ -36,8 +36,11 @@ for i, (v, name) in enumerate(VOICES, 1):
     if not (say(f"Voice {i}. {name}.", v, "+0%", intro) and say(TEXT, v, RATE, line)):
         print("skipping", name, flush=True)
         continue
+    hv = f"samples/_huss_{i}.mp3"
+    if not say("Huss. Huss. Huss.", v, "+15%", hv):
+        hv = "huss.mp3"
     out = f"samples/{i}-{name}.mp3"
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", line, "-i", "huss.mp3", "-filter_complex",
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", line, "-i", hv, "-filter_complex",
                     "[0:a]aresample=48000,aformat=channel_layouts=stereo,apad=pad_dur=0.12[a];"
                     "[1:a]aresample=48000,aformat=channel_layouts=stereo[b];[a][b]concat=n=2:v=0:a=1",
                     "-b:a", "160k", out], check=True)
@@ -48,4 +51,22 @@ with open(lst, "w") as f:
         f.write(f"file '{os.path.basename(p)}'\n")
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-af",
                 "aresample=48000", "-b:a", "160k", "samples/all_voices.mp3"], check=True)
+# huss comparison: breath v1, breath v2, then the narrator saying it (Christopher)
+cmp_parts = []
+for i, (label, src) in enumerate([("Option A. Breath one.", "huss.mp3"), ("Option B. Breath two.", "huss_v2.mp3"),
+                                  ("Option C. Voice.", "samples/_huss_1.mp3")]):
+    if not os.path.exists(src):
+        continue
+    lab = f"samples/_cmp_{i}.mp3"
+    if say(label, VOICES[0][0], "+0%", lab):
+        cmp_parts.append(lab)
+    seg = f"samples/_cmpsrc_{i}.mp3"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-af", "aresample=48000,aformat=channel_layouts=stereo,apad=pad_dur=0.6",
+                    "-b:a", "160k", seg], check=True)
+    cmp_parts += [seg, seg]
+with open("samples/_cmp.txt", "w") as f:
+    for p in cmp_parts:
+        f.write(f"file '{os.path.basename(p)}'\n")
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", "samples/_cmp.txt", "-af",
+                "aresample=48000", "-b:a", "160k", "samples/huss_options.mp3"], check=True)
 print("done")

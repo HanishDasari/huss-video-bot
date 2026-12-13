@@ -34,4 +34,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete voice-samples --yes --cleanup-tag 2>/dev/null || true
-          gh release create voice-samples samples/all_voices.mp3 samples/[0-9]-*.mp3 --title "Voice samples" --notes "Same line in each voice, at $RATE."
+          gh release create voice-samples samples/all_voices.mp3 samples/huss_options.mp3 samples/[0-9]-*.mp3 --title "Voice samples" --notes "Same line in each voice, at $RATE."

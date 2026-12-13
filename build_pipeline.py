@@ -230,7 +230,7 @@ def prepare(story_path, work, fake=False):
     voice, rate = story.get("voice", VOICE), story.get("rate", RATE)
     town_seed = int(story.get("town_seed", 7))
     os.makedirs(work, exist_ok=True)
-    huss = os.path.join(HERE, "huss.mp3")
+    huss = make_huss(story, voice, work, fake)
     segments, t_cursor = [], 0.0
     for i, b in enumerate(beats):
         text = b.get("text", "").strip()
@@ -283,6 +283,35 @@ def prepare(story_path, work, fake=False):
     json.dump(plan, open(os.path.join(work, "plan.json"), "w"), indent=2)
     print(f"PREPARED {len(segments)} segments, {t_cursor:.1f} s", flush=True)
     return plan
+
+
+def make_huss(story, voice, work, fake=False):
+    """The breath after each beat. story["huss"]:
+      "voice"   (default) the narrator says "Huss. Huss. Huss." in rhythm
+      "breath"  huss.mp3 (synthesized breath v1)
+      "breath2" huss_v2.mp3 (synthesized breath v2)
+      or a path to your own audio file in the repo."""
+    mode = story.get("huss", "voice")
+    files = {"breath": "huss.mp3", "breath2": "huss_v2.mp3"}
+    if mode in files:
+        return os.path.join(HERE, files[mode])
+    if mode != "voice":
+        p = os.path.join(HERE, mode)
+        return p if os.path.exists(p) else os.path.join(HERE, "huss.mp3")
+    if fake:
+        return os.path.join(HERE, "huss.mp3")
+    raw, out = os.path.join(work, "huss_voice_raw.mp3"), os.path.join(work, "huss_voice.wav")
+    try:
+        tts(story.get("huss_text", "Huss. Huss. Huss."), voice, story.get("huss_rate", "+15%"), raw)
+        # trim the silence the voice service adds before and after
+        run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af",
+             "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
+             "silenceremove=start_periods=1:start_threshold=-45dB,areverse,volume=0.9",
+             "-ar", str(SR), out])
+        return out
+    except Exception as e:
+        print("voice huss failed, using huss.mp3:", e, flush=True)
+        return os.path.join(HERE, "huss.mp3")
 
 
 def blender_cmd():
