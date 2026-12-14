@@ -49,7 +49,7 @@ The same release also has `cover.jpg` (first frame, for the thumbnail) and `outp
 | `huss` | `true` plays the huss after this beat: use it only on "locked in" moments (someone working, practicing, solving under pressure), usually with `"action": "work"` | `false` |
 | `pause` | extra seconds of silence after the beat | `0` |
 
-Pacing: the narration is tightened automatically (silence trimmed at both ends of each line, every pause inside a line cut to 0.1 s, no gap between beats unless the beat has a huss). Top-level `"max_pause": 0.15` loosens it, `"tighten": false` turns it off.
+Pacing: the narration is tightened automatically (silence trimmed at both ends of each line, long pauses inside a line shortened to 0.25 s, a 0.15 s beat between lines). Top-level `"max_pause"` (seconds) and `"beat_gap"` adjust it, `"tighten": false` turns it off.
 
 Voice: `en-US-GuyNeural` at `+70%`, pitch `+25Hz` (sped up and pitched up like the trend narrators) (override with top-level `voice`, `rate` and `pitch`). The **voice-samples** workflow renders the same line in several voices and compares the huss options.
 

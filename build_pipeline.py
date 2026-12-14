@@ -140,7 +140,7 @@ def align(words, marks, voice_dur):
 
 
 # ----------------------------------------------------------------- pause tightening
-def tighten(src, marks, out_wav, max_pause=0.10, lead=0.02, tail=0.04):
+def tighten(src, marks, out_wav, max_pause=0.25, lead=0.02, tail=0.04):
     """Cut dead air from a narration clip: trim silence at both ends and shorten every pause
     inside it to at most max_pause seconds. Word-boundary times are shifted to match."""
     import numpy as np
@@ -298,12 +298,13 @@ def prepare(story_path, work, fake=False):
         marks = tts(spoken_text(text), voice, rate, vpath, fake, pitch)
         if not fake and story.get("tighten", True):
             tight = os.path.join(work, f"voice_{i:02d}.wav")
-            vdur, marks = tighten(vpath, marks, tight, float(story.get("max_pause", 0.10)))
+            # shorten (not remove) pauses: a sentence-end breath stays, long dead air goes
+            vdur, marks = tighten(vpath, marks, tight, float(story.get("max_pause", 0.25)))
             vpath = tight
         else:
             vdur = probe_duration(vpath)
         use_huss = b.get("huss", False)   # only on "locked in" beats (someone working hard)
-        gap = float(b.get("gap", 0.08 if use_huss else 0.0))
+        gap = float(b.get("gap", 0.08 if use_huss else float(story.get("beat_gap", 0.15))))
         pause = float(b.get("pause", 0.0))
         raw = vdur + gap + (probe_duration(huss) if use_huss else 0.06) + pause
         nframes = int(math.ceil(raw * FPS))
