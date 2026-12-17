@@ -14,5 +14,22 @@
     "scheduled_for": "2026-12-13T18:36:52Z",
     "answer_posted": true,
     "source_render": "test-04"
+  },
+  {
+    "episode_id": "ep-2026-12-19",
+    "title": "The library sign",
+    "subject": "ELA",
+    "lesson": "its vs it's: possessive its has no apostrophe; it's means it is or it has",
+    "town_rule": "every its gets an apostrophe",
+    "hook": "In this town, every its gets an apostrophe.",
+    "rival": "Leo",
+    "winner": "rival",
+    "answer": "its",
+    "answer_comment": "Answer: Leo was right, it's \"its.\" \"It's\" always means \"it is\" or \"it has,\" and \"proud of it is new library\" makes no sense, so the owner form has no apostrophe, like his and hers. Free weekend classes for grades 6–8: link in bio",
+    "video_url": "https://fpcaeoqfxnjezwkqeqpu.supabase.co/storage/v1/object/public/jfl-social/posts/huss/ep-2026-12-19.mp4",
+    "scheduled_for": "2026-12-19T15:00:00Z",
+    "answer_posted": false,
+    "buffer_scheduled": false,
+    "source_render": "50154946234"
   }
 ]
