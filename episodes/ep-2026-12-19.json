@@ -1,0 +1,203 @@
+{
+ "title": "The library sign",
+ "town_seed": 11,
+ "huss": "clip",
+ "beats": [
+  {
+   "text": "In this town, every *its* gets an *apostrophe*.",
+   "camera": "wide",
+   "action": "walk",
+   "crowd": true,
+   "crowd_action": "walk"
+  },
+  {
+   "text": "The bakery menu. The bus stop. The dog park sign says, every dog loves *it's* bowl.",
+   "camera": "aerial",
+   "crowd": true,
+   "crowd_action": "walk"
+  },
+  {
+   "text": "Me? I paint the signs. My mom taught me with a brush older than I am.",
+   "camera": "closeup",
+   "action": "talk",
+   "emotion": "happy"
+  },
+  {
+   "text": "Her one rule. When something *owns* something, it gets an apostrophe.",
+   "camera": "closeup",
+   "action": "idle",
+   "emotion": "neutral"
+  },
+  {
+   "text": "So every night, I *practiced*. Perfect little apostrophes. Over and over.",
+   "camera": "closeup",
+   "action": "work",
+   "emotion": "focused",
+   "huss": true
+  },
+  {
+   "text": "Then there's *Leo*. He reads the dictionary. For fun.",
+   "camera": "versus",
+   "action": "idle",
+   "rival": {
+    "action": "talk",
+    "emotion": "happy",
+    "look": {
+     "top": "#2f7d5b",
+     "hair": "#1c1410",
+     "long_hair": false
+    }
+   }
+  },
+  {
+   "text": "The librarian trusts him. The mayor trusts him. Even my *mom* trusts him.",
+   "camera": "rival_closeup",
+   "rival": {
+    "action": "talk",
+    "emotion": "happy",
+    "look": {
+     "top": "#2f7d5b",
+     "hair": "#1c1410",
+     "long_hair": false
+    }
+   }
+  },
+  {
+   "text": "This week, the old clock tower became the new *library*.",
+   "camera": "wide",
+   "action": "walk",
+   "crowd": true,
+   "crowd_action": "celebrate"
+  },
+  {
+   "text": "And the mayor picked me to paint the big sign. *In front of everyone.*",
+   "camera": "action",
+   "action": "celebrate",
+   "emotion": "happy",
+   "crowd": true,
+   "crowd_action": "idle"
+  },
+  {
+   "text": "The sign says, the town is proud of *blank* new library.",
+   "camera": "board",
+   "board": {
+    "lines": [
+     "The town is",
+     "proud of ___",
+     "new library."
+    ],
+    "highlight": "___"
+   }
+  },
+  {
+   "text": "I dipped my brush. I, T, *apostrophe*, S.",
+   "camera": "closeup",
+   "action": "work",
+   "emotion": "focused"
+  },
+  {
+   "text": "Then Leo grabbed the ladder. *Stop.* No apostrophe.",
+   "camera": "rival_closeup",
+   "rival": {
+    "action": "shock",
+    "emotion": "shock",
+    "look": {
+     "top": "#2f7d5b",
+     "hair": "#1c1410",
+     "long_hair": false
+    }
+   }
+  },
+  {
+   "text": "The whole street went *quiet*.",
+   "camera": "wide",
+   "action": "shock",
+   "emotion": "shock",
+   "crowd": true,
+   "crowd_action": "idle"
+  },
+  {
+   "text": "Here's my side. The library belongs to the town. Owners get an apostrophe. Like *Sam's* bike.",
+   "camera": "board",
+   "board": {
+    "lines": [
+     "Sam's bike",
+     "town's park",
+     "it's library?"
+    ],
+    "highlight": "it's"
+   }
+  },
+  {
+   "text": "Here's Leo's side. Say it out loud as *it is*. Proud of it is new library?",
+   "camera": "board",
+   "board": {
+    "lines": [
+     "it's = it is",
+     "proud of it is",
+     "library?"
+    ],
+    "highlight": "it is"
+   }
+  },
+  {
+   "text": "He says if *it is* sounds wrong, the apostrophe has to go.",
+   "camera": "rival_closeup",
+   "rival": {
+    "action": "talk",
+    "emotion": "neutral",
+    "look": {
+     "top": "#2f7d5b",
+     "hair": "#1c1410",
+     "long_hair": false
+    }
+   }
+  },
+  {
+   "text": "But my mom's rule works for every owner in town. Why would *it* be different?",
+   "camera": "closeup",
+   "action": "talk",
+   "emotion": "neutral"
+  },
+  {
+   "text": "I stared at the wall. Brush in the air. I *locked in*.",
+   "camera": "action",
+   "action": "work",
+   "emotion": "focused",
+   "huss": true
+  },
+  {
+   "text": "Half the street yelled one way. Half yelled the other. The paint was *drying*.",
+   "camera": "wide",
+   "action": "shock",
+   "emotion": "shock",
+   "crowd": true,
+   "crowd_action": "idle"
+  },
+  {
+   "text": "So who's right? Me, or *Leo*? Comment your answer.",
+   "camera": "versus",
+   "action": "idle",
+   "rival": {
+    "action": "idle",
+    "emotion": "neutral",
+    "look": {
+     "top": "#2f7d5b",
+     "hair": "#1c1410",
+     "long_hair": false
+    }
+   },
+   "vote": {
+    "question": "Who's right?",
+    "left": "Me: it's",
+    "right": "Leo: its"
+   }
+  }
+ ],
+ "end_card": {
+  "head": "Free classes, grades 6–8",
+  "sub": "Weekends · link in bio",
+  "button": "Free · link in bio →",
+  "duration": 3
+ }
+}
