@@ -28,9 +28,10 @@
     "answer_comment": "Answer: Leo was right, it's \"its.\" \"It's\" always means \"it is\" or \"it has,\" and \"proud of it is new library\" makes no sense, so the owner form has no apostrophe, like his and hers. Free weekend classes for grades 6–8: link in bio",
     "video_url": "https://fpcaeoqfxnjezwkqeqpu.supabase.co/storage/v1/object/public/jfl-social/posts/huss/ep-2026-12-19.mp4",
     "scheduled_for": "2026-12-19T15:00:00Z",
-    "answer_posted": false,
+    "answer_posted": true,
     "buffer_scheduled": true,
     "source_render": "50154946234",
-    "youtube_scheduled_for": "2026-12-20T15:00:00Z"
+    "youtube_scheduled_for": "2026-12-20T15:00:00Z",
+    "answer_skipped": "Hanish asked not to post the answer comment for this episode; nothing was posted."
   }
 ]
