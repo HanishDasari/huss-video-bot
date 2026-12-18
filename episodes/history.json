@@ -29,7 +29,8 @@
     "video_url": "https://fpcaeoqfxnjezwkqeqpu.supabase.co/storage/v1/object/public/jfl-social/posts/huss/ep-2026-12-19.mp4",
     "scheduled_for": "2026-12-19T15:00:00Z",
     "answer_posted": false,
-    "buffer_scheduled": false,
-    "source_render": "50154946234"
+    "buffer_scheduled": true,
+    "source_render": "50154946234",
+    "youtube_scheduled_for": "2026-12-20T15:00:00Z"
   }
 ]
