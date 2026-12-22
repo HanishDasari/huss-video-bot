@@ -187,55 +187,58 @@ WALLS = [mat("w%d" % i, srgb(c), 0.85) for i, c in enumerate(
     ["#f1e6cf", "#cfe0ee", "#f3e3a6", "#e9eef0", "#d6e5c8", "#efd2c4"])]
 ROOFS = [mat("r%d" % i, srgb(c), 0.8) for i, c in enumerate(["#b4473b", "#55606e", "#7a4b36", "#9c3d3d"])]
 
-Y0, Y1 = -60, 150
-box("grass", (240, Y1 - Y0 + 60, 0.2), (0, (Y0 + Y1) / 2, -0.1), GRASS)
-box("road", (8, Y1 - Y0, 0.04), (0, (Y0 + Y1) / 2, 0.02), ROAD)
-for y in range(Y0, Y1, 5):
-    box("dash", (0.18, 2.0, 0.02), (0, y, 0.05), LINE)
-for s in (-1, 1):
-    box("walk", (3.0, Y1 - Y0, 0.16), (s * 5.5, (Y0 + Y1) / 2, 0.08), WALK)
-    box("curb", (0.25, Y1 - Y0, 0.2), (s * 4.1, (Y0 + Y1) / 2, 0.1), CURB)
-    # houses
-    for y in range(-36, 140, 13):
-        cx = s * (14 + rt.uniform(-0.6, 0.6))
-        w, d, h = rt.uniform(6.5, 8), rt.uniform(7, 8.5), rt.uniform(4.2, 5.6)
-        wall = rt.choice(WALLS)
-        box("house", (w, d, h), (cx, y, h / 2), wall)
-        rf = prism_roof("roof", w + 0.8, d + 0.6, rt.uniform(2.0, 2.8), (cx, y, h), rt.choice(ROOFS))
-        front = cx - s * (w / 2 + 0.02)  # wall facing the road
-        box("door", (0.06, 1.1, 2.1), (front, y - d * 0.18, 1.05), DOOR)
-        for wy in (y + d * 0.18, y - d * 0.42 + 0.9):
-            box("win", (0.06, 1.2, 1.1), (front, wy, 2.6), GLASS)
-            box("winframe", (0.08, 1.4, 0.12), (front, wy, 2.0), WHITE)
-        if h > 5.0:
-            box("win2", (0.06, 1.0, 0.9), (front, y, h - 1.0), GLASS)
-        # porch + picket fence along the yard
-        box("porch", (1.4, 2.2, 0.25), (front - s * 0.7, y - d * 0.18, 0.13), WHITE)
-        fx = s * 7.6
-        for k in range(9):
-            box("picket", (0.08, 0.12, 0.8), (fx, y - 4.5 + k * 0.55, 0.4), WHITE)
-        box("rail", (0.06, 4.6, 0.08), (fx, y - 2.3, 0.6), WHITE)
-    # trees between houses
-    for y in range(-30, 140, 13):
-        tx = s * (9.3 + rt.uniform(-0.3, 0.3))
-        ty = y + 6.5 + rt.uniform(-1, 1)
-        th = rt.uniform(2.0, 2.8)
-        box("trunk", (0.45, 0.45, th), (tx, ty, th / 2), TRUNK)
-        sz = rt.uniform(2.2, 2.8)
-        box("leaf", (sz, sz, sz), (tx, ty, th + sz / 2 - 0.2), rt.choice(LEAF))
-        box("leaf", (sz * 0.7, sz * 0.7, sz * 0.7), (tx + rt.uniform(-0.4, 0.4), ty + rt.uniform(-0.4, 0.4),
-                                                    th + sz + 0.1), rt.choice(LEAF))
-    # lamp posts
-    for y in range(-28, 140, 16):
-        lx = s * 6.8
-        box("pole", (0.18, 0.18, 4.6), (lx, y, 2.3), POLE)
-        box("arm", (1.0, 0.14, 0.14), (lx - s * 0.45, y, 4.55), POLE)
-        box("lamp", (0.45, 0.35, 0.18), (lx - s * 0.9, y, 4.45), LAMP)
-    # mailboxes
-    for y in range(-34, 140, 13):
-        mx = s * 4.6
-        box("mpost", (0.1, 0.1, 1.0), (mx, y, 0.5), POLE)
-        box("mbox", (0.3, 0.5, 0.3), (mx, y, 1.1), mat("mail", srgb("#2f4b7c"), 0.5))
+SET = BEAT.get("set")   # directed scenes (story_sets.py); None = the classic street shots
+if SET in (None, "street"):
+    Y0, Y1 = -60, 150
+    box("grass", (240, Y1 - Y0 + 60, 0.2), (0, (Y0 + Y1) / 2, -0.1), GRASS)
+    box("road", (8, Y1 - Y0, 0.04), (0, (Y0 + Y1) / 2, 0.02), ROAD)
+    for y in range(Y0, Y1, 5):
+        box("dash", (0.18, 2.0, 0.02), (0, y, 0.05), LINE)
+    for s in (-1, 1):
+        box("walk", (3.0, Y1 - Y0, 0.16), (s * 5.5, (Y0 + Y1) / 2, 0.08), WALK)
+        box("curb", (0.25, Y1 - Y0, 0.2), (s * 4.1, (Y0 + Y1) / 2, 0.1), CURB)
+        # houses
+        for y in range(-36, 140, 13):
+            cx = s * (14 + rt.uniform(-0.6, 0.6))
+            w, d, h = rt.uniform(6.5, 8), rt.uniform(7, 8.5), rt.uniform(4.2, 5.6)
+            wall = rt.choice(WALLS)
+            box("house", (w, d, h), (cx, y, h / 2), wall)
+            rf = prism_roof("roof", w + 0.8, d + 0.6, rt.uniform(2.0, 2.8), (cx, y, h), rt.choice(ROOFS))
+            front = cx - s * (w / 2 + 0.02)  # wall facing the road
+            box("door", (0.06, 1.1, 2.1), (front, y - d * 0.18, 1.05), DOOR)
+            for wy in (y + d * 0.18, y - d * 0.42 + 0.9):
+                box("win", (0.06, 1.2, 1.1), (front, wy, 2.6), GLASS)
+                box("winframe", (0.08, 1.4, 0.12), (front, wy, 2.0), WHITE)
+            if h > 5.0:
+                box("win2", (0.06, 1.0, 0.9), (front, y, h - 1.0), GLASS)
+            # porch + picket fence along the yard
+            box("porch", (1.4, 2.2, 0.25), (front - s * 0.7, y - d * 0.18, 0.13), WHITE)
+            fx = s * 7.6
+            for k in range(9):
+                box("picket", (0.08, 0.12, 0.8), (fx, y - 4.5 + k * 0.55, 0.4), WHITE)
+            box("rail", (0.06, 4.6, 0.08), (fx, y - 2.3, 0.6), WHITE)
+        # trees between houses
+        for y in range(-30, 140, 13):
+            tx = s * (9.3 + rt.uniform(-0.3, 0.3))
+            ty = y + 6.5 + rt.uniform(-1, 1)
+            th = rt.uniform(2.0, 2.8)
+            box("trunk", (0.45, 0.45, th), (tx, ty, th / 2), TRUNK)
+            sz = rt.uniform(2.2, 2.8)
+            box("leaf", (sz, sz, sz), (tx, ty, th + sz / 2 - 0.2), rt.choice(LEAF))
+            box("leaf", (sz * 0.7, sz * 0.7, sz * 0.7), (tx + rt.uniform(-0.4, 0.4), ty + rt.uniform(-0.4, 0.4),
+                                                        th + sz + 0.1), rt.choice(LEAF))
+        # lamp posts
+        for y in range(-28, 140, 16):
+            lx = s * 6.8
+            box("pole", (0.18, 0.18, 4.6), (lx, y, 2.3), POLE)
+            box("arm", (1.0, 0.14, 0.14), (lx - s * 0.45, y, 4.55), POLE)
+            box("lamp", (0.45, 0.35, 0.18), (lx - s * 0.9, y, 4.45), LAMP)
+        # mailboxes
+        for y in range(-34, 140, 13):
+            mx = s * 4.6
+            box("mpost", (0.1, 0.1, 1.0), (mx, y, 0.5), POLE)
+            box("mbox", (0.3, 0.5, 0.3), (mx, y, 1.1), mat("mail", srgb("#2f4b7c"), 0.5))
+
 
 
 # ----------------------------------------------------------------- characters
@@ -333,8 +336,9 @@ def key(ob, f, loc=None, rot=None, scl=None):
         ob.keyframe_insert("scale", frame=f)
 
 
-def animate(r, action, emotion, start, speed=1.15, phase=0.0, direction=-1):
-    """Bake per-frame keys. direction -1 = walk toward -Y (toward camera)."""
+def animate(r, action, emotion, start, speed=1.15, phase=0.0, direction=-1, heading=None):
+    """Bake per-frame keys. direction -1 = walk toward -Y (toward camera).
+    heading (radians, directed scenes): walk/run/ride move the way the character faces."""
     sx, sy, sz = start
     path = []
     hz = 1.0  # walk cycles per second (2 steps)
@@ -383,13 +387,67 @@ def animate(r, action, emotion, start, speed=1.15, phase=0.0, direction=-1):
             headZ = 0.08 * math.sin(2 * math.pi * 0.4 * t)
             g = 0.5 + 0.5 * math.sin(2 * math.pi * 0.7 * t)
             a1[0], a1[1] = -0.9 * g - 0.2, -0.25 * g
+        elif action == "run":
+            w = 2 * math.pi * 2.0 * t + phase
+            y = sy + direction * speed * t
+            legA = 0.95 * math.sin(w)
+            a0[0], a1[0] = -0.3 - 0.95 * math.sin(w), -0.3 + 0.95 * math.sin(w)
+            z = sz + 0.13 * abs(math.sin(w))
+        elif action == "ride":          # on a bike: legs pedal, hands on the bars
+            y = sy + direction * speed * t
+            legA = 0.35 * math.sin(2 * math.pi * 1.3 * t)
+            a0[0] = a1[0] = -1.0
+            headX = -0.05
+            z = sz + 0.02 * math.sin(9 * t)
+        elif action in ("hold", "give"):   # both hands out in front
+            k = 1.0 if action == "hold" else ease(t / 0.5)
+            a0[0] = a1[0] = -1.35 * k + 0.03 * math.sin(2.2 * t + phase)
+            a0[1], a1[1] = -0.2, 0.2
+            headX = 0.05 + 0.03 * math.sin(2.5 * t)
+        elif action == "holdup":        # holding a sign over their head
+            a0[0] = a1[0] = -2.95 + 0.04 * math.sin(3 * t)
+            z = sz + 0.03 * abs(math.sin(3 * t))
+        elif action == "empty":         # palms out, "I've got nothing"
+            a0[0] = a1[0] = -0.95
+            a0[1], a1[1] = 0.75, -0.75
+            headZ = 0.12 * math.sin(2 * math.pi * 0.7 * t)
+        elif action == "laugh":
+            q = math.sin(2 * math.pi * 3.2 * t)
+            headX = -0.28 + 0.07 * q
+            z = sz + 0.03 * abs(q)
+            a0[0], a1[0] = -0.7, -0.7
+            a0[1], a1[1] = -0.35, 0.35
+        elif action == "point":
+            a1[0], a1[1] = -1.5 + 0.08 * math.sin(6 * t), 0.0
+            headX = 0.05 * math.sin(2 * math.pi * 1.4 * t)
+        elif action == "lookup":
+            headX = -0.38
+            a0[1], a1[1] = 0.08, -0.08
+        elif action in ("sit", "sit_work"):
+            z = sz - 0.72
+            legA = None
+            if action == "sit_work":
+                pump = math.sin(2 * math.pi * 3.4 * t + phase)
+                a0[0], a1[0] = -0.95, -1.0 + 0.16 * pump
+                a0[1], a1[1] = -0.25, 0.3 + 0.14 * pump
+                headX = 0.27 + 0.03 * math.sin(2 * math.pi * 1.7 * t)
+            else:
+                a0[0] = a1[0] = -0.45
+                headZ = 0.08 * math.sin(2 * math.pi * 0.4 * t + phase)
         else:  # idle: breathing
             z = sz + 0.015 * math.sin(2 * math.pi * 0.35 * t + phase)
             headZ = 0.05 * math.sin(2 * math.pi * 0.25 * t + phase)
             a0[1], a1[1] = 0.06, -0.06
+        if heading is not None:     # travel along the facing direction
+            d = -(y - sy)
+            x, y = sx + math.sin(heading) * d, sy - math.cos(heading) * d
         key(r.root, f, loc=(x, y, z))
-        key(r.legs[0], f, rot=(legA, 0, 0))
-        key(r.legs[1], f, rot=(-legA, 0, 0))
+        if legA is None:            # sitting
+            key(r.legs[0], f, rot=(-1.5, 0, -0.12))
+            key(r.legs[1], f, rot=(-1.5, 0, 0.12))
+        else:
+            key(r.legs[0], f, rot=(legA, 0, 0))
+            key(r.legs[1], f, rot=(-legA, 0, 0))
         key(r.arms[0], f, rot=tuple(a0))
         key(r.arms[1], f, rot=tuple(a1))
         key(r.head, f, rot=(headX, 0, headZ))
@@ -422,85 +480,87 @@ def animate(r, action, emotion, start, speed=1.15, phase=0.0, direction=-1):
     return path
 
 
-# hero (+ optional rival standing next to them)
-action = BEAT.get("action", "idle")
-emotion = BEAT.get("emotion", "happy" if action == "celebrate" else "focused" if action in ("work", "lockedin") else "neutral")
-rival_cfg = BEAT.get("rival")
-if rival_cfg is True:
-    rival_cfg = {}
-hx0 = -0.9 if rival_cfg is not None else 0.6
-hero = make_character("hero", (hx0, 2.0, 0.16))
-hero_start = (hx0, 2.0 if action == "walk" else 0.0, 0.16)
-hero_path = animate(hero, action, emotion, hero_start)
-rival_path = None
-if rival_cfg is not None:
-    look = rival_cfg.get("look", {})
-    rival = make_character("rival", (0.95, 0.0, 0.16), skin=look.get("skin", "#d9a273"), hat=look.get("hat"),
-                           top=look.get("top", "#2f9c8f"), pants=look.get("pants", "#2a2a30"),
-                           hair=look.get("hair", "#2b1a12"), long_hair=bool(look.get("long_hair", False)))
-    ra = rival_cfg.get("action", "idle")
-    rival_path = animate(rival, ra, rival_cfg.get("emotion", "happy" if ra == "celebrate" else "neutral"),
-                         (0.95, 2.0 if ra == "walk" else 0.0, 0.16), phase=1.7)
+if not SET:
+    # hero (+ optional rival standing next to them)
+    action = BEAT.get("action", "idle")
+    emotion = BEAT.get("emotion", "happy" if action == "celebrate" else "focused" if action in ("work", "lockedin") else "neutral")
+    rival_cfg = BEAT.get("rival")
+    if rival_cfg is True:
+        rival_cfg = {}
+    hx0 = -0.9 if rival_cfg is not None else 0.6
+    hero = make_character("hero", (hx0, 2.0, 0.16))
+    hero_start = (hx0, 2.0 if action == "walk" else 0.0, 0.16)
+    hero_path = animate(hero, action, emotion, hero_start)
+    rival_path = None
+    if rival_cfg is not None:
+        look = rival_cfg.get("look", {})
+        rival = make_character("rival", (0.95, 0.0, 0.16), skin=look.get("skin", "#d9a273"), hat=look.get("hat"),
+                               top=look.get("top", "#2f9c8f"), pants=look.get("pants", "#2a2a30"),
+                               hair=look.get("hair", "#2b1a12"), long_hair=bool(look.get("long_hair", False)))
+        ra = rival_cfg.get("action", "idle")
+        rival_path = animate(rival, ra, rival_cfg.get("emotion", "happy" if ra == "celebrate" else "neutral"),
+                             (0.95, 2.0 if ra == "walk" else 0.0, 0.16), phase=1.7)
 
-# crowd
-rc = random.Random(SEED * 31 + 5)
-crowd_rigs = []
-if BEAT.get("crowd"):
-    ca = BEAT.get("crowd_action", "walk")
-    palette = ["#3f8f5a", "#c44b3d", "#3b6fb6", "#e0a33a", "#7b4fa8", "#2f9c9c", "#d66a8f", "#58606b"]
-    hairs = ["#3a2618", "#1c1c1c", "#7a4a26", "#b88a4a", "#4a2f1f"]
-    skins = ["#f0c39b", "#d9a273", "#a8704a", "#7a4e30", "#f5d2b0"]
-    spots = [(-2.4, 9), (2.6, 13), (-5.4, 4), (5.6, 7), (-1.6, 19), (3.2, 24), (-5.5, 16), (5.4, 21),
-             (-3.0, -3), (6.0, 1)]
-    rc.shuffle(spots)
-    for i, (x, y) in enumerate(spots[: int(BEAT.get("crowd_size", 8))]):
-        d = rc.choice([-1, 1])
-        rig = make_character("npc%d" % i, (x, y, 0.16 if abs(x) > 4 else 0.04), skin=rc.choice(skins), hat=None,
-                             top=rc.choice(palette), pants=rc.choice(["#3d4f6e", "#2a2a30", "#6b5a45", "#4a5a3a"]),
-                             hair=rc.choice(hairs), face_dir=0 if d < 0 else math.pi)
-        z0 = 0.16 if abs(x) > 4 else 0.04
-        animate(rig, ca, "happy" if ca == "celebrate" else "neutral", (x, y, z0),
-                speed=rc.uniform(0.9, 1.3), phase=rc.uniform(0, 6), direction=d)
-        crowd_rigs.append(rig)
+    # crowd
+    rc = random.Random(SEED * 31 + 5)
+    crowd_rigs = []
+    if BEAT.get("crowd"):
+        ca = BEAT.get("crowd_action", "walk")
+        palette = ["#3f8f5a", "#c44b3d", "#3b6fb6", "#e0a33a", "#7b4fa8", "#2f9c9c", "#d66a8f", "#58606b"]
+        hairs = ["#3a2618", "#1c1c1c", "#7a4a26", "#b88a4a", "#4a2f1f"]
+        skins = ["#f0c39b", "#d9a273", "#a8704a", "#7a4e30", "#f5d2b0"]
+        spots = [(-2.4, 9), (2.6, 13), (-5.4, 4), (5.6, 7), (-1.6, 19), (3.2, 24), (-5.5, 16), (5.4, 21),
+                 (-3.0, -3), (6.0, 1)]
+        rc.shuffle(spots)
+        for i, (x, y) in enumerate(spots[: int(BEAT.get("crowd_size", 8))]):
+            d = rc.choice([-1, 1])
+            rig = make_character("npc%d" % i, (x, y, 0.16 if abs(x) > 4 else 0.04), skin=rc.choice(skins), hat=None,
+                                 top=rc.choice(palette), pants=rc.choice(["#3d4f6e", "#2a2a30", "#6b5a45", "#4a5a3a"]),
+                                 hair=rc.choice(hairs), face_dir=0 if d < 0 else math.pi)
+            z0 = 0.16 if abs(x) > 4 else 0.04
+            animate(rig, ca, "happy" if ca == "celebrate" else "neutral", (x, y, z0),
+                    speed=rc.uniform(0.9, 1.3), phase=rc.uniform(0, 6), direction=d)
+            crowd_rigs.append(rig)
 
-# lesson board
-board_obj = None
-board = BEAT.get("board")
-if board:
-    if isinstance(board, str):
-        board = {"lines": [board]}
-    lines = board.get("lines") or [board.get("text", "")]
-    bx, by = 2.9, 1.2
-    BOARD = mat("board", srgb("#23432f"), 0.9)
-    FRAME = mat("frame", srgb("#8a5a33"), 0.7)
-    bw, bh = 3.4, 0.8 + 0.75 * len(lines)
-    box("post", (0.14, 0.14, 1.2 + bh), (bx - bw / 2 + 0.2, by + 0.1, (1.2 + bh) / 2), FRAME)
-    box("post", (0.14, 0.14, 1.2 + bh), (bx + bw / 2 - 0.2, by + 0.1, (1.2 + bh) / 2), FRAME)
-    box("frame", (bw + 0.2, 0.1, bh + 0.2), (bx, by, 1.2 + bh / 2), FRAME)
-    board_obj = box("board", (bw, 0.12, bh), (bx, by - 0.02, 1.2 + bh / 2), BOARD)
-    fnt = None
-    fpath = os.path.join(HERE, "fonts", "Poppins-Bold.ttf")
-    if os.path.exists(fpath):
-        fnt = bpy.data.fonts.load(fpath)
-    cu = bpy.data.curves.new("boardtext", "FONT")
-    cu.body = "\n".join(lines)
-    if fnt:
-        cu.font = fnt
-    cu.align_x, cu.align_y = "CENTER", "CENTER"
-    cu.size = 0.55
-    cu.space_line = 1.1
-    cu.extrude = 0.01
-    txt = bpy.data.objects.new("boardtext", cu)
-    txt.location = (bx, by - 0.1, 1.2 + bh / 2)
-    txt.rotation_euler = (math.radians(90), 0, 0)
-    cu.materials.append(mat("chalk", srgb("#f6f3e8"), 0.6, emit=0.4))
-    cu.materials.append(mat("hilite", srgb("#ffd34d"), 0.5, emit=0.6))
-    scene.collection.objects.link(txt)
-    hl = board.get("highlight")
-    if hl and hl in cu.body:
-        i0 = cu.body.index(hl)
-        for i in range(i0, i0 + len(hl)):
-            cu.body_format[i].material_index = 1
+    # lesson board
+    board_obj = None
+    board = BEAT.get("board")
+    if board:
+        if isinstance(board, str):
+            board = {"lines": [board]}
+        lines = board.get("lines") or [board.get("text", "")]
+        bx, by = 2.9, 1.2
+        BOARD = mat("board", srgb("#23432f"), 0.9)
+        FRAME = mat("frame", srgb("#8a5a33"), 0.7)
+        bw, bh = 3.4, 0.8 + 0.75 * len(lines)
+        box("post", (0.14, 0.14, 1.2 + bh), (bx - bw / 2 + 0.2, by + 0.1, (1.2 + bh) / 2), FRAME)
+        box("post", (0.14, 0.14, 1.2 + bh), (bx + bw / 2 - 0.2, by + 0.1, (1.2 + bh) / 2), FRAME)
+        box("frame", (bw + 0.2, 0.1, bh + 0.2), (bx, by, 1.2 + bh / 2), FRAME)
+        board_obj = box("board", (bw, 0.12, bh), (bx, by - 0.02, 1.2 + bh / 2), BOARD)
+        fnt = None
+        fpath = os.path.join(HERE, "fonts", "Poppins-Bold.ttf")
+        if os.path.exists(fpath):
+            fnt = bpy.data.fonts.load(fpath)
+        cu = bpy.data.curves.new("boardtext", "FONT")
+        cu.body = "\n".join(lines)
+        if fnt:
+            cu.font = fnt
+        cu.align_x, cu.align_y = "CENTER", "CENTER"
+        cu.size = 0.55
+        cu.space_line = 1.1
+        cu.extrude = 0.01
+        txt = bpy.data.objects.new("boardtext", cu)
+        txt.location = (bx, by - 0.1, 1.2 + bh / 2)
+        txt.rotation_euler = (math.radians(90), 0, 0)
+        cu.materials.append(mat("chalk", srgb("#f6f3e8"), 0.6, emit=0.4))
+        cu.materials.append(mat("hilite", srgb("#ffd34d"), 0.5, emit=0.6))
+        scene.collection.objects.link(txt)
+        hl = board.get("highlight")
+        if hl and hl in cu.body:
+            i0 = cu.body.index(hl)
+            for i in range(i0, i0 + len(hl)):
+                cu.body_format[i].material_index = 1
+
 
 # ----------------------------------------------------------------- camera
 cam_data = bpy.data.cameras.new("cam")
@@ -513,45 +573,52 @@ con.target = target
 con.track_axis = "TRACK_NEGATIVE_Z"
 con.up_axis = "UP_Y"
 
-mode = BEAT.get("camera", "wide")
-presets = {
-    #           start offset          end offset          target z  lens  shake
-    "wide":    ((3.0, -12.0, 4.4), (1.8, -8.2, 3.2), 1.45, 26, 0.0),
-    "closeup": ((0.6, -4.3, 2.75), (0.3, -3.0, 2.6), 2.32, 36, 0.0),
-    "action":  ((-1.9, -4.9, 0.55), (-1.0, -3.1, 0.85), 1.5, 22, 0.035),
-    "aerial":  ((7.0, -15.0, 17.0), (4.0, -10.0, 12.0), 0.5, 30, 0.0),
-}
-rs = random.Random(SEED)
-for f in range(1, NFRAMES + 1):
-    u = ease((f - 1) / max(1, NFRAMES - 1))
-    hx, hy, hz = hero_path[f - 1]
-    if mode == "board" and board_obj is not None:
-        bxw, byw, bzw = board_obj.location
-        s0, s1 = (bxw - 0.6, byw - 7.2, bzw + 0.2), (bxw - 0.2, byw - 5.0, bzw + 0.05)
-        cl = tuple(a + (b - a) * u for a, b in zip(s0, s1))
-        tl = (bxw - 0.25, byw, bzw)
-        lens, shake = 32, 0.0
-    elif mode == "versus" and rival_path is not None:
-        rx, ry, rz = rival_path[f - 1]
-        mx, my = (hx + rx) / 2, (hy + ry) / 2
-        s0, s1 = (0.0, -7.2, 2.35), (0.0, -5.4, 2.2)
-        off = tuple(a + (b - a) * u for a, b in zip(s0, s1))
-        cl, tl, lens, shake = (mx + off[0], my + off[1], off[2]), (mx, my, 1.55), 30, 0.0
-    else:
-        so, eo, tz, lens, shake = presets.get(mode, presets["wide"])
-        off = tuple(a + (b - a) * u for a, b in zip(so, eo))
-        if mode == "rival_closeup" and rival_path is not None:
-            hx, hy, hz = rival_path[f - 1]
-            so, eo, tz, lens, shake = presets["closeup"]
-            off = tuple(a + (b - a) * u for a, b in zip((-0.6, -4.3, 2.75), (-0.3, -3.0, 2.6)))
-        cl = (hx + off[0], hy + off[1], off[2])
-        tl = (hx, hy, tz)
-    if shake:
-        cl = tuple(c + shake * math.sin(f * 0.9 + i * 2.1 + rs.random()) for i, c in enumerate(cl))
-    key(cam, f, loc=cl)
-    key(target, f, loc=tl)
-cam_data.lens = lens
-cam_data.clip_end = 400
+EXPOSURE = 0.25
+if SET:
+    sys.path.insert(0, HERE)
+    import story_sets
+    story_sets.direct(globals())
+else:
+    mode = BEAT.get("camera", "wide")
+    presets = {
+        #           start offset          end offset          target z  lens  shake
+        "wide":    ((3.0, -12.0, 4.4), (1.8, -8.2, 3.2), 1.45, 26, 0.0),
+        "closeup": ((0.6, -4.3, 2.75), (0.3, -3.0, 2.6), 2.32, 36, 0.0),
+        "action":  ((-1.9, -4.9, 0.55), (-1.0, -3.1, 0.85), 1.5, 22, 0.035),
+        "aerial":  ((7.0, -15.0, 17.0), (4.0, -10.0, 12.0), 0.5, 30, 0.0),
+    }
+    rs = random.Random(SEED)
+    for f in range(1, NFRAMES + 1):
+        u = ease((f - 1) / max(1, NFRAMES - 1))
+        hx, hy, hz = hero_path[f - 1]
+        if mode == "board" and board_obj is not None:
+            bxw, byw, bzw = board_obj.location
+            s0, s1 = (bxw - 0.6, byw - 7.2, bzw + 0.2), (bxw - 0.2, byw - 5.0, bzw + 0.05)
+            cl = tuple(a + (b - a) * u for a, b in zip(s0, s1))
+            tl = (bxw - 0.25, byw, bzw)
+            lens, shake = 32, 0.0
+        elif mode == "versus" and rival_path is not None:
+            rx, ry, rz = rival_path[f - 1]
+            mx, my = (hx + rx) / 2, (hy + ry) / 2
+            s0, s1 = (0.0, -7.2, 2.35), (0.0, -5.4, 2.2)
+            off = tuple(a + (b - a) * u for a, b in zip(s0, s1))
+            cl, tl, lens, shake = (mx + off[0], my + off[1], off[2]), (mx, my, 1.55), 30, 0.0
+        else:
+            so, eo, tz, lens, shake = presets.get(mode, presets["wide"])
+            off = tuple(a + (b - a) * u for a, b in zip(so, eo))
+            if mode == "rival_closeup" and rival_path is not None:
+                hx, hy, hz = rival_path[f - 1]
+                so, eo, tz, lens, shake = presets["closeup"]
+                off = tuple(a + (b - a) * u for a, b in zip((-0.6, -4.3, 2.75), (-0.3, -3.0, 2.6)))
+            cl = (hx + off[0], hy + off[1], off[2])
+            tl = (hx, hy, tz)
+        if shake:
+            cl = tuple(c + shake * math.sin(f * 0.9 + i * 2.1 + rs.random()) for i, c in enumerate(cl))
+        key(cam, f, loc=cl)
+        key(target, f, loc=tl)
+    cam_data.lens = lens
+    cam_data.clip_end = 400
+
 
 # ----------------------------------------------------------------- render settings
 r = scene.render
@@ -564,7 +631,7 @@ r.image_settings.quality = 92
 r.use_persistent_data = True
 try:
     scene.view_settings.view_transform = "AgX"
-    scene.view_settings.exposure = 0.25
+    scene.view_settings.exposure = EXPOSURE
 except Exception:
     pass
 
