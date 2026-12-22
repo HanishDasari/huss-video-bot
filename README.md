@@ -55,6 +55,19 @@ Voice: `en-US-GuyNeural` at `+70%`, pitch `+25Hz` (sped up and pitched up like t
 
 Top-level `huss` picks the sound after each beat: `"clip"` (default, `huss.mp3`, the trend clip, one set of three), `"clip2"` (`huss_double.mp3`, two sets), `"voice"` (the narrator says it), `"synth1"`/`"synth2"` (synthesized breaths), or a path to your own audio file. Top-level `pitch` shifts the voice, e.g. `"+12Hz"`.
 
+## Directed scenes (`set`)
+
+Give a beat a `"set"` and it is staged in a real place instead of the street, so the picture shows what the narration says. `camera`, `action`, `crowd`, `board` and `rival` are ignored on these beats; use the fields below. `stories/megamart.py` is a full two-part example.
+
+- `set`: `storefront`, `tent`, `bedroom`, `bus`, `aisle`, `register`, `street`
+- `set_opts`: `night`, `snow`, `tents` (count), `banner` (3 lines), `doors_open` (0-1), `bike`, `screen` (register text), `exposure`
+- `cast`: list of `{"who": "me|jay|sister|mayor|cashier|worker|npc", "pos": [x, y], "face": 0, "action", "emotion", "hold", "speed", "scale"}`. `face`: 0 = to the camera, 180 = away
+- extra actions: `run`, `ride`, `hold`, `holdup`, `give`, `empty`, `laugh`, `point`, `lookup`, `sit`, `sit_work`
+- `extras`: background people `{"n", "rows", "area": [x0, x1, y0, y1], "face", "action", "emotion"}`
+- `props` / `hold`: `bike`, `jar`, `bills`, `receipt`, `tvbox`, `cart`, `tent`, `campfire`, `backpack`, `candy`, `ladder`, `flashlight`, `pencil`, `tag`, `panel` (writing on paper, cardboard, a screen or chalk; `reveal` pops lines in one by one)
+- `shot`: camera `{"from", "to", "look", "look_to", "lens", "follow", "shake"}`
+- `end_card` takes `"scene": {...}` with the same fields
+
 ## How it works
 
 1. **prepare**: `edge-tts` narrates each beat, `huss.mp3` is spliced after it, word timings become captions (bold white, black outline, centred at 72% of the height).

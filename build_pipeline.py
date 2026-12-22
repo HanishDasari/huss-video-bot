@@ -340,6 +340,7 @@ def prepare(story_path, work, fake=False):
         scene = {"camera": card.get("camera", "wide"), "action": card.get("action", "celebrate"),
                  "crowd": card.get("crowd", True), "crowd_action": card.get("crowd_action", "celebrate"),
                  "town_seed": town_seed, "seed": 99}
+        scene.update(card.get("scene", {}))   # e.g. {"set": "storefront", "extras": {...}, "shot": {...}}
         segments.append({"index": i, "kind": "card", "text": " / ".join(
             card.get(k, "") for k in ("head", "sub", "button") if card.get(k)), "duration": dur,
             "frames": int(round(dur * FPS)), "start": t_cursor, "scene": scene})
