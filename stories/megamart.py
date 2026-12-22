@@ -29,7 +29,7 @@ B("Mega Mart put up a sign. *Fifty percent off*, plus an *extra fifty* at the re
   extras={"n": 5, "rows": 1, "area": [-3.6, 3.6, 3, 4], "face": 180, "action": "lookup"}),
 B("People slept in *tents*. In December. For a *week*.", "storefront", shot([-5, -11, 4.6], [3, -10, 3.6], [-1, 3, 2.6], [1, 3, 2.6], lens=26),
   [C("npc", [-1.9, -2.2], "sit", "sad", 30), C("npc", [1.9, -2.2], "sit", "sad", -30)], [{"type": "campfire", "pos": [0, -3.4, 0]}], opts=NIGHT),
-B("I wasn't there for the deal. I was there for *Jay*.", "storefront", shot([0.3, -8.6, 2.5], [0.1, -7.2, 2.4], [0, -3.4, 1.7]),
+B("I wasn't there for the deal. I was there for *Jay*.", "storefront", shot([0.3, -10.6, 2.6], [0.1, -9.4, 2.5], [0, -3.4, 1.8]),
   [C("me", [-0.9, -3.4], "idle"), C("jay", [0.95, -3.2], "celebrate", "happy")], opts=NIGHT),
 B("My best friend. Same bus seat since *first grade*.", "bus", shot([-0.5, -4.6, 2.8], [-0.75, -3.4, 2.6], [-0.95, 0.3, 1.9], lens=28),
   [C("me", [-1.5, -0.1, .88], "sit", "happy", 6, scale=.8), C("jay", [-0.4, -0.1, .88], "sit", "happy", -8, scale=.8)]),
@@ -124,7 +124,7 @@ B("So who's right? Me, or *Jay*? Comment. Part three, *coming soon*.", "storefro
   vote={"question": "Who's right?", "left": "Me: $100", "right": "Jay: $75"}),
 ]
 def card(n, opts): return {"head": f"Part {n} coming soon", "sub": "Free classes, grades 6–8", "button": "Follow for Part %d →" % n, "duration": 3,
-  "scene": {"set": "storefront", "set_opts": opts, "shot": shot([0, -11, 2.6], [0, -9.5, 2.6], [0, 2, 3.6], lens=26),
+  "scene": {"set": "storefront", "set_opts": opts, "shot": shot([0, -12, 2.8], [0, -11, 2.8], [0, -3, .9], lens=28),
             "cast": [C("me", [-1.1, -3], "idle", "happy"), C("jay", [1.1, -3], "celebrate", "happy")]}}
 for n, beats, c in ((1, p1, card(2, {})), (2, p2, card(3, NEW))):
     s = {"title": f"The Mega Mart sale, part {n}", "town_seed": 11, "huss": "clip", "beats": beats, "end_card": c}
