@@ -57,9 +57,9 @@ Top-level `huss` picks the sound after each beat: `"clip"` (default, `huss.mp3`,
 
 ## Directed scenes (`set`)
 
-Give a beat a `"set"` and it is staged in a real place instead of the street, so the picture shows what the narration says. `camera`, `action`, `crowd`, `board` and `rival` are ignored on these beats; use the fields below. `stories/megamart.py` is a full two-part example.
+Give a beat a `"set"` and it is staged in a real place instead of the street, so the picture shows what the narration says. `camera`, `action`, `crowd`, `board` and `rival` are ignored on these beats; use the fields below. `stories/megamart.py` and `stories/batch1.py` are full examples; `stories/lib.py` has shot helpers. More props are listed in `PROPS` in `story_sets.py`.
 
-- `set`: `storefront`, `tent`, `bedroom`, `bus`, `aisle`, `register`, `street`
+- `set`: `storefront`, `tent`, `bedroom`, `bus`, `aisle`, `register`, `street`, `room` (any indoor place: `wall`, `floor`, `accent`, `dim`, `depth`), `outdoor` (any outdoor place: `ground`, `night`, `snow`, `rain`, `dusk`, `trees`, `woods`, `town`)
 - `set_opts`: `night`, `snow`, `tents` (count), `banner` (3 lines), `doors_open` (0-1), `bike`, `screen` (register text), `exposure`
 - `cast`: list of `{"who": "me|jay|sister|mayor|cashier|worker|npc", "pos": [x, y], "face": 0, "action", "emotion", "hold", "speed", "scale"}`. `face`: 0 = to the camera, 180 = away
 - extra actions: `run`, `ride`, `hold`, `holdup`, `give`, `empty`, `laugh`, `point`, `lookup`, `sit`, `sit_work`
