@@ -32,5 +32,28 @@
     "buffer_scheduled": true,
     "source_render": "50154946234",
     "answer_skipped": "Hanish asked not to post the answer comment for this episode; nothing was posted."
+  },
+  {
+    "episode_id": "ep-2026-12-26",
+    "title": "The robot contest",
+    "subject": "computer science",
+    "lesson": "off-by-one (fencepost) error: count the stops, not the gaps; 5 gaps of 2 meters need 6 flags",
+    "town_rule": "every fence is one post short",
+    "hook": "In this town, every fence is one post short.",
+    "rival": "Priya",
+    "winner": "narrator",
+    "answer": "6",
+    "answer_comment": "Answer: The narrator was right, it's 6 flags. Flags go at 0, 2, 4, 6, 8 and 10 meters. 10 ÷ 2 = 5 gaps, but a track with flags at both ends always needs one more flag than gaps.",
+    "video_url": "https://fpcaeoqfxnjezwkqeqpu.supabase.co/storage/v1/object/public/jfl-social/posts/huss/ep-2026-12-26.mp4",
+    "scheduled_for": "2026-12-26T15:00:00Z",
+    "answer_posted": true,
+    "answer_skipped": "No answer comment for huss episodes (Hanish's choice)",
+    "source_render": "51653985873",
+    "buffer": {
+      "tiktok": "2026-12-26T15:00:00Z",
+      "instagram": "2026-12-26T15:00:00Z",
+      "youtube": "2026-12-27T15:00:00Z (Saturday already had a YouTube post)"
+    },
+    "slot_swap": "Removed the 2027-01-13 'back-from-break-forgot' post on all 3 channels to free slots; restore scheduled for 2026-12-25T21:50Z"
   }
 ]

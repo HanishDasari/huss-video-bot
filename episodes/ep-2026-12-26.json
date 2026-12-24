@@ -1,0 +1,201 @@
+{
+ "title": "The robot contest",
+ "town_seed": 23,
+ "huss": "clip",
+ "beats": [
+  {
+   "text": "In this town, every fence is one post *short*.",
+   "camera": "wide",
+   "action": "walk",
+   "crowd": true,
+   "crowd_action": "walk"
+  },
+  {
+   "text": "The farm fence ends in *mid air*. The crosswalk is missing its last stripe.",
+   "camera": "aerial",
+   "crowd": true,
+   "crowd_action": "walk"
+  },
+  {
+   "text": "The bakery tray always runs out one cookie early. They call that *normal*.",
+   "camera": "wide",
+   "action": "walk",
+   "crowd": true,
+   "crowd_action": "idle"
+  },
+  {
+   "text": "Me? I build *robots* in my garage.",
+   "camera": "closeup",
+   "action": "talk",
+   "emotion": "happy"
+  },
+  {
+   "text": "My grandpa taught me one rule. Don't guess. Count every single one *out loud*.",
+   "camera": "closeup",
+   "action": "idle",
+   "emotion": "neutral"
+  },
+  {
+   "text": "So every night, I *coded*. Fixed one bug. Found two more.",
+   "camera": "closeup",
+   "action": "work",
+   "emotion": "focused",
+   "huss": true
+  },
+  {
+   "text": "Then there's *Priya*. She does math in her head faster than a calculator.",
+   "camera": "versus",
+   "action": "idle",
+   "rival": {
+    "action": "talk",
+    "emotion": "happy",
+    "look": {
+     "top": "#3a6fc4",
+     "hair": "#24160e",
+     "long_hair": true
+    }
+   }
+  },
+  {
+   "text": "The whole town checks their *change* with her. Even the bank.",
+   "camera": "rival_closeup",
+   "rival": {
+    "action": "talk",
+    "emotion": "happy",
+    "look": {
+     "top": "#3a6fc4",
+     "hair": "#24160e",
+     "long_hair": true
+    }
+   }
+  },
+  {
+   "text": "This week, the town built a new race track. And held a *robot contest*.",
+   "camera": "wide",
+   "action": "walk",
+   "crowd": true,
+   "crowd_action": "celebrate"
+  },
+  {
+   "text": "The winning robot plants the flags on the real track. *In front of everyone.*",
+   "camera": "action",
+   "action": "celebrate",
+   "emotion": "happy",
+   "crowd": true,
+   "crowd_action": "idle"
+  },
+  {
+   "text": "The question. A ten meter track. A flag at the *start*, a flag at the *finish*, and one every two meters.",
+   "camera": "board",
+   "board": {
+    "lines": [
+     "10 meter track",
+     "flag every 2 meters",
+     "start and finish too"
+    ],
+    "highlight": "start and finish too"
+   }
+  },
+  {
+   "text": "Priya's way. Ten divided by two is *five*. Five flags.",
+   "camera": "board",
+   "board": {
+    "lines": [
+     "10 ÷ 2 = 5",
+     "5 flags?"
+    ],
+    "highlight": "10 ÷ 2 = 5"
+   }
+  },
+  {
+   "text": "She says it's just *division*. Every jump gets one flag.",
+   "camera": "rival_closeup",
+   "rival": {
+    "action": "talk",
+    "emotion": "neutral",
+    "look": {
+     "top": "#3a6fc4",
+     "hair": "#24160e",
+     "long_hair": true
+    }
+   }
+  },
+  {
+   "text": "My way. I counted the spots out loud. Zero, two, four, six, eight, *ten*.",
+   "camera": "board",
+   "board": {
+    "lines": [
+     "0  2  4  6  8  10",
+     "count the spots",
+     "6 flags?"
+    ],
+    "highlight": "0  2  4  6  8  10"
+   }
+  },
+  {
+   "text": "That's *six*. The start line is a real spot. The robot has to stand there.",
+   "camera": "closeup",
+   "action": "talk",
+   "emotion": "neutral"
+  },
+  {
+   "text": "Priya says zero means *nothing*. You can't plant a flag on nothing.",
+   "camera": "rival_closeup",
+   "rival": {
+    "action": "talk",
+    "emotion": "neutral",
+    "look": {
+     "top": "#3a6fc4",
+     "hair": "#24160e",
+     "long_hair": true
+    }
+   }
+  },
+  {
+   "text": "The crowd split in half. Five. Six. *Five.* Six.",
+   "camera": "wide",
+   "action": "shock",
+   "emotion": "shock",
+   "crowd": true,
+   "crowd_action": "idle"
+  },
+  {
+   "text": "Thirty seconds on the clock. Fingers on the keys. I *locked in*.",
+   "camera": "action",
+   "action": "work",
+   "emotion": "focused",
+   "huss": true
+  },
+  {
+   "text": "One number. Type it wrong, and the last flag is *gone*. Or there's one too many.",
+   "camera": "closeup",
+   "action": "shock",
+   "emotion": "shock"
+  },
+  {
+   "text": "So who's right? Me, or *Priya*? Comment your answer.",
+   "camera": "versus",
+   "action": "idle",
+   "rival": {
+    "action": "idle",
+    "emotion": "neutral",
+    "look": {
+     "top": "#3a6fc4",
+     "hair": "#24160e",
+     "long_hair": true
+    }
+   },
+   "vote": {
+    "question": "Who's right?",
+    "left": "Me: 6",
+    "right": "Priya: 5"
+   }
+  }
+ ],
+ "end_card": {
+  "head": "Free classes, grades 6–8",
+  "sub": "Weekends · link in bio",
+  "button": "Free · link in bio →",
+  "duration": 3
+ }
+}
